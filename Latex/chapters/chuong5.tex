@@ -447,6 +447,329 @@ USART2 analyzer.
 
 \subsection{Kết quả phiên bản firmware trước}
 
+Theo báo cáo mô phỏng ngày 17/11/2026,
+firmware tại commit 2958e75 đạt 10/10
+trường hợp kiểm thử.
+
+Các nội dung kiểm thử bao gồm đọc ADC,
+điều khiển tự động, điều chỉnh ngưỡng,
+chuyển chế độ và điều khiển thủ công.
+
+Kết quả này thuộc phiên bản firmware
+trước khi cập nhật đầy đủ FSM,
+Hysteresis và chức năng nhận lệnh UART.
+
+
+\subsection{Kiểm thử firmware cập nhật}
+
+Nhóm xây dựng script kiểm thử gồm
+13 trường hợp từ T1 đến T13.
+
+Lệnh thực hiện:
+
+\begin{verbatim}
+renode --console --disable-gui \
+    -e "include @test_irrigation.resc"
+\end{verbatim}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Kịch bản kiểm thử firmware cập nhật}
+    \label{tab:renode_tests}
+    \small
+    \begin{tabular}{|c|p{0.29\linewidth}|p{0.40\linewidth}|c|}
+        \hline
+        \textbf{Mã} &
+        \textbf{Đầu vào} &
+        \textbf{Kết quả mong đợi} &
+        \textbf{Bơm} \\ \hline
+        T1 & ADC 2500 &
+        IDLE sang AUTO, độ ẩm 41\%. & ON \\ \hline
+        T2 & ADC 1300 &
+        Độ ẩm 100\%. & OFF \\ \hline
+        T3 & ADC 2370 &
+        Độ ẩm 50\%, bật bơm. & ON \\ \hline
+        T4 & ADC 2211 &
+        Độ ẩm 60\%, giữ ON. & ON \\ \hline
+        T5 & ADC 2052 &
+        Độ ẩm 70\%, tắt bơm. & OFF \\ \hline
+        T6 & ADC 2211 &
+        Độ ẩm 60\%, giữ OFF. & OFF \\ \hline
+        T7 & ADC 2370 rồi 4000 &
+        Bật lại bơm trước khi gây lỗi,
+        chuyển sang ERROR. & OFF \\ \hline
+        T8 & ADC 2370 &
+        Phục hồi AUTO, độ ẩm 50\%. & ON \\ \hline
+        T9 & Nhấn MODE &
+        Chuyển sang MANUAL. & OFF \\ \hline
+        T10 & Nhấn PUMP &
+        Bật bơm MANUAL. & ON \\ \hline
+        T11 & UART gửi m &
+        Chuyển về AUTO. & ON \\ \hline
+        T12 & UART gửi m &
+        Chuyển sang MANUAL. & OFF \\ \hline
+        T13 & UART gửi p &
+        Bật bơm MANUAL. & ON \\ \hline
+    \end{tabular}
+\end{table}
+
+Theo README của repository, nhóm ghi nhận
+13/13 trường hợp kiểm thử đạt yêu cầu.
+
+Script tự động thiết lập điều kiện
+kiểm thử và in trạng thái relay.
+Việc xác nhận kết quả vẫn cần đối chiếu
+với đầu ra mong đợi.
+
+
+\subsection{Đánh giá thuật toán Hysteresis}
+
+Với ngưỡng cài đặt bằng 60\%, hai
+ngưỡng điều khiển tương ứng là:
+
+\begin{equation}
+    H_{\mathrm{ON}}=55\%,
+    \qquad
+    H_{\mathrm{OFF}}=65\%
+\end{equation}
+
+Các trường hợp T3 đến T6 kiểm tra
+khả năng giữ trạng thái bơm trong
+vùng Hysteresis.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{tikzpicture}[font=\small,>=latex]
+
+    \fill[orange!15] (0,1.5) rectangle (10,2.5);
+
+    \draw[->] (0,0)--(10.5,0);
+    \draw[->] (0,0)--(0,3.5);
+    \node[above] at (0,3.5) {Độ ẩm (\%)};
+
+    \foreach \y/\v in {1/50,2/60,3/70}{
+        \draw[gray!40,dashed] (0,\y)--(10,\y);
+        \node[left] at (0,\y) {\v};
+    }
+
+    \draw[green!60!black,dashed] (0,1.5)--(10,1.5);
+    \draw[red!70!black,dashed] (0,2.5)--(10,2.5);
+    \node[right] at (10,1.5) {55};
+    \node[right] at (10,2.5) {65};
+
+    \draw[blue,thick]
+        (1.5,1)--(3.8,2)--(6.1,3)--(8.4,2);
+
+    \foreach \x/\y in
+        {1.5/1,3.8/2,6.1/3,8.4/2}{
+        \fill[blue] (\x,\y) circle (2pt);
+    }
+
+    \draw[->] (0,-2.8)--(10.5,-2.8);
+    \node[left] at (0,-1.1) {ON};
+    \node[left] at (0,-2.2) {OFF};
+
+    \draw[gray!40,dashed] (0,-1.1)--(10,-1.1);
+    \draw[gray!40,dashed] (0,-2.2)--(10,-2.2);
+
+    \draw[orange!80!black,very thick]
+        (1.5,-1.1)--(6.1,-1.1)
+        --(6.1,-2.2)--(8.4,-2.2);
+
+    \foreach \x/\t in
+        {1.5/T3,3.8/T4,6.1/T5,8.4/T6}{
+        \draw[gray,dotted] (\x,0)--(\x,-2.8);
+        \node[below] at (\x,-2.8) {\t};
+    }
+
+    \end{tikzpicture}
+    \caption{Đáp ứng mong đợi của Hysteresis}
+    \label{fig:renode_hysteresis}
+\end{figure}
+
+Tại T4 và T6, độ ẩm đều bằng 60\%
+nhưng trạng thái bơm khác nhau do
+phụ thuộc vào trạng thái trước đó.
+
+Hình trên minh họa kịch bản kiểm thử,
+không phải dạng sóng đo trên phần
+cứng thực tế.
+
+
+\subsection{Đánh giá phát hiện lỗi và giao tiếp UART}
+
+Trước T7, script thiết lập ADC bằng
+2370 và chờ 1,5 giây mô phỏng nhằm
+đưa máy bơm về trạng thái ON.
+
+Sau đó ADC được tăng lên 4000,
+vượt giới hạn hợp lệ 3464.
+Kết quả mong đợi là hệ thống
+chuyển sang ERROR và tắt máy bơm.
+
+Tại T8, ADC trở về 2370. Hệ thống
+phục hồi AUTO và bật bơm theo
+thuật toán Hysteresis.
+
+Các trường hợp T9 đến T13 kiểm tra
+chuyển đổi chế độ, điều khiển bơm
+bằng nút nhấn và lệnh UART.
+
+Kết quả ghi nhận phù hợp với các
+chức năng chính của FSM, tuy nhiên
+chưa bao phủ mọi trường hợp lỗi
+và tình huống phát sinh sự kiện
+liên tục.
+
+
+\subsection{Kiểm thử giao tiếp UART bằng Hercules}
+
+Bên cạnh các kịch bản kiểm thử trên Renode,
+nhóm sử dụng phần mềm Hercules để theo dõi
+bản tin trạng thái và gửi các lệnh điều khiển
+đến firmware STM32 đang được mô phỏng.
+
+Thông qua giao diện TCP Client của Hercules,
+người sử dụng có thể quan sát các thông số
+độ ẩm đất, ngưỡng cài đặt, chế độ hoạt động
+và trạng thái điều khiển máy bơm.
+
+Các lệnh được sử dụng trong quá trình
+kiểm thử bao gồm:
+
+\begin{itemize}
+    \item \texttt{m}: chuyển đổi chế độ hoạt động.
+    \item \texttt{p}: điều khiển bơm trong MANUAL.
+    \item \texttt{+}: tăng ngưỡng độ ẩm.
+    \item \texttt{-}: giảm ngưỡng độ ẩm.
+\end{itemize}
+
+\subsubsection{Kiểm thử chuyển chế độ và điều khiển bơm}
+
+Ban đầu, hệ thống hoạt động ở chế độ AUTO
+với độ ẩm đất bằng 41\%, ngưỡng cài đặt
+bằng 60\% và máy bơm ở trạng thái ON.
+
+Sau khi gửi lệnh m, hệ thống chuyển
+sang MANUAL và tắt máy bơm.
+
+Lệnh p được sử dụng để bật hoặc tắt
+máy bơm mà không làm thay đổi chế độ
+hoạt động.
+
+\mokxipair
+    {hercules_m_manual.png}
+    {Chuyển sang MANUAL}
+    {hercules_p_on.png}
+    {Bật bơm bằng lệnh p}
+    {Kiểm thử chuyển chế độ và điều khiển bơm qua Hercules}
+
+\subsubsection{Kiểm thử thay đổi ngưỡng độ ẩm}
+
+Trong chế độ MANUAL, khi gửi lệnh +,
+ngưỡng độ ẩm tăng từ 60\% lên 65\%.
+
+Khi gửi lệnh -, ngưỡng độ ẩm giảm
+từ 65\% về 60\%.
+
+Chế độ hoạt động và trạng thái máy
+bơm không thay đổi trong hai thao tác.
+
+\mokxipair
+    {hercules_set_up.png}
+    {Tăng ngưỡng lên 65\%}
+    {hercules_set_down.png}
+    {Giảm ngưỡng về 60\%}
+    {Kiểm thử điều chỉnh ngưỡng độ ẩm qua UART}
+
+Kết quả ghi nhận phù hợp với bước
+thay đổi ngưỡng bằng 5 điểm phần
+trăm được thiết lập trong firmware.
+
+\subsubsection{Kiểm thử điều kiện điều khiển trong AUTO}
+
+Sau khi gửi lệnh m, hệ thống chuyển
+từ MANUAL trở về AUTO.
+
+Với độ ẩm đất bằng 41\% và ngưỡng
+cài đặt bằng 60\%, máy bơm được
+bật theo thuật toán Hysteresis.
+
+Khi tiếp tục gửi lệnh p trong AUTO,
+trạng thái máy bơm không thay đổi.
+
+\mokxipair
+    {hercules_m_auto.png}
+    {Chuyển về AUTO}
+    {hercules_p_auto.png}
+    {Gửi lệnh p trong AUTO}
+    {Kiểm thử điều kiện điều khiển bơm trong AUTO}
+
+Kết quả cho thấy lệnh điều khiển
+máy bơm thủ công chỉ có tác dụng
+khi hệ thống hoạt động ở chế độ
+MANUAL.
+
+\subsubsection{Tổng hợp kết quả kiểm thử}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Kết quả kiểm thử UART bằng Hercules}
+    \label{tab:hercules_results}
+    \small
+    \begin{tabular}{|c|c|p{0.53\linewidth}|c|}
+        \hline
+        \textbf{STT} &
+        \textbf{Lệnh} &
+        \textbf{Kết quả ghi nhận} &
+        \textbf{Đánh giá} \\ \hline
+
+        1 & m &
+        AUTO sang MANUAL, bơm OFF.
+        & Đạt \\ \hline
+
+        2 & p &
+        Bật bơm trong MANUAL.
+        & Đạt \\ \hline
+
+        3 & p &
+        Tắt bơm trong MANUAL.
+        & Đạt \\ \hline
+
+        4 & + &
+        SET tăng từ 60\% lên 65\%.
+        & Đạt \\ \hline
+
+        5 & - &
+        SET giảm từ 65\% về 60\%.
+        & Đạt \\ \hline
+
+        6 & m &
+        MANUAL sang AUTO, bơm ON.
+        & Đạt \\ \hline
+
+        7 & p &
+        Không thay đổi trạng thái bơm trong AUTO.
+        & Đạt \\ \hline
+    \end{tabular}
+\end{table}
+
+Theo tài liệu kiểm thử của nhóm,
+cả bảy thao tác đều cho kết quả
+phù hợp với yêu cầu chức năng.
+
+Các kết quả trên minh họa khả năng
+truyền nhận dữ liệu, xử lý sự kiện
+UART, thay đổi thông số và chuyển
+trạng thái của firmware.
+
+Tuy nhiên, đây là kết quả kiểm thử
+trên môi trường mô phỏng Renode,
+chưa phải kết quả giao tiếp UART
+trên sản phẩm vật lý.
+
+\section{ĐÁNH GIÁ TÀI NGUYÊN FIRMWARE}
+
 Bản build của firmware hiện tại
 (\texttt{arm-none-eabi-gcc} 15.2.0, \texttt{arm-none-eabi-size})
 có mức sử dụng bộ nhớ như sau:
