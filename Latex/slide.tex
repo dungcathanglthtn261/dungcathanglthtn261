@@ -17,6 +17,11 @@
 
 % Giao dien Madrid giong mau (khung tieu de bo goc co do bong + footer 3 phan)
 \usetheme{Madrid}
+% Co chu dong nhat: tieu de large, noi dung block small, bang/chu thich footnotesize
+\setbeamerfont{frametitle}{size=\large}
+\setbeamerfont{block body}{size=\small}
+\setbeamerfont{block body alerted}{size=\small}
+\setbeamerfont{block body example}{size=\small}
 \usecolortheme{default}
 
 % Bo thanh dieu huong nho o goc duoi ben phai neu muon gon hon, hoac giu nguyen giong anh mau
@@ -25,9 +30,9 @@
 \graphicspath{{hinh/}}
 
 % Thong tin trang bia
-\title[Hệ thống tưới cây thông minh]{Hệ thống tưới cây thông minh\\sử dụng STM32 và FreeRTOS}
-\subtitle{Bài tập lớn môn Lập trình hệ thống nhúng (L01 -- Nhóm 5)}
-\author[Nhóm 5 -- LTHTN]{
+\title[Thiết bị đo độ ẩm đất và tự động tưới cây]{Thiết bị đo độ ẩm đất\\và tự động tưới cây}
+\subtitle{Bài tập lớn môn Lập trình hệ thống nhúng (Tổ 5 - Nhóm L01)}
+\author[Tổ 5 - Nhóm L01]{
     Trịnh Đức Thắng (2313195) \and
     Trịnh Hoàng Dũng (2310575) \and
     Nguyễn Thanh Ca (2310321)
@@ -35,10 +40,18 @@
 \institute[HCMUT]{
     Khoa Điện -- Điện tử \\
     Trường Đại học Bách khoa -- ĐHQG TP.HCM \\
-    \vspace{0.2cm}
+    \vspace{0.1cm}
     \small GVHD: Trần Phương Thảo
 }
 \date{30/11/2026}
+\titlegraphic{\vspace{-0.25cm}\includegraphics[trim=218bp 118bp 212bp 64bp,clip,height=1.35cm]{logo_bk.png}}
+
+\addtobeamertemplate{frametitle}{}{%
+  \nointerlineskip\vbox to 0pt{\vss\begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north east,inner sep=0pt] at ([xshift=-0.22cm,yshift=-0.08cm]current page.north east) {%
+      \includegraphics[trim=218bp 118bp 212bp 64bp,clip,height=0.62cm]{logo_bk.png}};
+  \end{tikzpicture}}%
+}
 
 % Tu dong hien thi trang muc luc dau moi phan (co the bat neu can)
 % \AtBeginSection[]
@@ -118,14 +131,14 @@
 \begin{frame}{Yêu cầu chức năng \& Phạm vi thực hiện}
     \begin{block}{Các chức năng chính của hệ thống}
         \begin{itemize}
-            \item \textbf{Đo độ ẩm đất:} Đọc tín hiệu ADC từ cảm biến MH-Sensor-Series, quy đổi $0\text{--}100\%$.
+            \item \textbf{Đo độ ẩm đất:} Đọc ADC từ MH-Sensor-Series, quy đổi $0\text{--}100\%$.
             \item \textbf{Hai chế độ vận hành:}
             \begin{itemize}
                 \item \textbf{AUTO:} Tự động bật/tắt bơm theo ngưỡng cài đặt ($10\text{--}90\%$, bước $5\%$).
-                \item \textbf{MANUAL:} Người dùng bật/tắt bơm trực tiếp bằng nút nhấn hoặc lệnh UART.
+                \item \textbf{MANUAL:} Bật/tắt bơm bằng nút nhấn hoặc lệnh USB CDC.
             \end{itemize}
-            \item \textbf{Hiển thị \& Giao tiếp:} LCD1602 hiển thị thông số; UART 115200 baud gửi trạng thái và nhận lệnh (\texttt{m}, \texttt{p}, \texttt{+}, \texttt{-}).
-            \item \textbf{An toàn hệ thống:} Phát hiện dữ liệu cảm biến bất thường (\textbf{ERROR}), tự tắt bơm và tự phục hồi khi hợp lệ trở lại.
+            \item \textbf{Hiển thị \& Giao tiếp:} LCD1602 hiển thị thông số; USB CDC gửi trạng thái, nhận lệnh (\texttt{m}, \texttt{p}, \texttt{+}, \texttt{-}).
+            \item \textbf{An toàn hệ thống:} Phát hiện cảm biến bất thường (\textbf{ERROR}), tự tắt bơm và tự phục hồi.
         \end{itemize}
     \end{block}
     \begin{exampleblock}{Phạm vi thực hiện}
@@ -136,17 +149,18 @@
 % SLIDE 5
 \begin{frame}{Sơ đồ khối \& Lựa chọn linh kiện}
     \begin{columns}[c]
-        \begin{column}{0.52\textwidth}
+        \begin{column}{0.46\textwidth}
             \centering
             \includegraphics[width=\linewidth]{sodo_khoi.png}
             \par\vspace{0.1cm}
-            {\scriptsize Sơ đồ khối hệ thống tưới cây thông minh}
+            {\footnotesize Sơ đồ khối hệ thống tưới cây thông minh}
         \end{column}
-        \begin{column}{0.46\textwidth}
+        \begin{column}{0.52\textwidth}
             \begin{table}
                 \centering
-                \scriptsize
-                \begin{tabular}{@{}ll@{}}
+                \footnotesize
+                \setlength{\tabcolsep}{3pt}
+                \begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.42\linewidth} >{\raggedright\arraybackslash}p{0.53\linewidth} @{}}
                     \toprule
                     \textbf{Thành phần} & \textbf{Vai trò chính} \\
                     \midrule
@@ -167,31 +181,32 @@
 % SLIDE 6
 \begin{frame}{Sơ đồ nguyên lý \& Phân bố chân STM32}
     \begin{columns}[c]
-        \begin{column}{0.55\textwidth}
+        \begin{column}{0.50\textwidth}
             \centering
             \includegraphics[width=\linewidth]{schematic_preview.png}
             \par\vspace{0.1cm}
-            {\scriptsize Sơ đồ nguyên lý trên KiCad (ERC: 0 lỗi)}
+            {\footnotesize Sơ đồ nguyên lý trên KiCad (ERC: 0 lỗi)}
         \end{column}
-        \begin{column}{0.43\textwidth}
+        \begin{column}{0.48\textwidth}
             \begin{table}
                 \centering
-                \scriptsize
-                \begin{tabular}{@{}ll@{}}
+                \footnotesize
+                \setlength{\tabcolsep}{3pt}
+                \begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.28\linewidth} >{\raggedright\arraybackslash}p{0.67\linewidth} @{}}
                     \toprule
                     \textbf{Chân} & \textbf{Chức năng} \\
                     \midrule
                     PA0 & \texttt{SOIL\_ADC} (ADC1\_IN0) \\
                     PA4 & \texttt{RELAY\_IN} (kích mức cao) \\
-                    PA11 / PA12 & \texttt{USB\_DM / USB\_DP} (USB CDC) \\
-                    PB10 / PB11 & \texttt{I2C2\_SCL / SDA} (LCD HW-061) \\
+                    PA11/12 & \texttt{USB\_DM/DP} (USB CDC) \\
+                    PB10/11 & \texttt{I2C2\_SCL/SDA} (LCD HW-061) \\
                     PB5--PB8 & 4 nút nhấn (Pull-up nội) \\
-                    PA13/PA14 & \texttt{SWDIO/SWCLK} (nạp/debug) \\
+                    PA13/14 & \texttt{SWDIO/SWCLK} (nạp/debug) \\
                     \bottomrule
                 \end{tabular}
             \end{table}
             \vspace{0.1cm}
-            {\scriptsize \textit{Ghi chú:} Giao tiếp PC qua cổng USB-C (USB CDC), PA2/PA3 để trống.}
+            {\footnotesize \textit{Ghi chú:} Giao tiếp PC qua cổng USB-C (USB CDC), PA2/PA3 để trống.}
         \end{column}
     \end{columns}
 \end{frame}
@@ -202,16 +217,15 @@
         \begin{column}{0.34\textwidth}
             \centering
             \includegraphics[width=\linewidth]{pcb_top.png}
-            \par\scriptsize Mặt trên (Top Layer)
+            \par\footnotesize Mặt trên (Top Layer)
         \end{column}
         \begin{column}{0.34\textwidth}
             \centering
             \includegraphics[width=\linewidth]{pcb_bottom_gnd.png}
-            \par\scriptsize Mặt dưới (Phủ đồng GND)
+            \par\footnotesize Mặt dưới (Phủ đồng GND)
         \end{column}
         \begin{column}{0.30\textwidth}
-            \begin{block}{\small Thông số PCB}
-                \scriptsize
+            \begin{block}{Thông số PCB}
                 \begin{itemize}
                     \item Kích thước: $100 \times 100$ mm, 2 lớp.
                     \item Dây tín hiệu: $0{,}5$ mm.
@@ -237,7 +251,7 @@
             \centering
             \includegraphics[width=\linewidth]{System_architecture.png}
             \par\vspace{0.1cm}
-            {\scriptsize Kiến trúc phần mềm theo mô-đun}
+            {\footnotesize Kiến trúc phần mềm theo mô-đun}
         \end{column}
         \begin{column}{0.44\textwidth}
             \begin{block}{Cấu trúc phân lớp}
@@ -366,7 +380,7 @@
                 \end{itemize}
                 \vspace{0.1cm}
                 \centering
-                \scriptsize\texttt{SOIL:40\% ADC:1804 ADC\_OK:1 SET:60\% MODE:AUTO PUMP:ON LCD:0x27}
+                \resizebox{\linewidth}{!}{\texttt{SOIL:40\% ADC:1804 ADC\_OK:1 SET:60\% MODE:AUTO PUMP:ON LCD:0x27}}
             \end{block}
         \end{column}
         \begin{column}{0.44\textwidth}
@@ -420,7 +434,7 @@
             \centering
             \includegraphics[width=\linewidth]{mokxi_kb14.png}
             \par\vspace{0.1cm}
-            {\scriptsize Minh họa mô phỏng hệ thống trên Mokxi}
+            {\footnotesize Minh họa mô phỏng hệ thống trên Mokxi}
         \end{column}
         \begin{column}{0.42\textwidth}
             \begin{block}{Kết quả kiểm thử}
@@ -441,7 +455,7 @@
             \centering
             \includegraphics[width=\linewidth]{hercules_p_on.png}
             \par\vspace{0.1cm}
-            {\scriptsize Kiểm thử giao tiếp UART và lệnh điều khiển qua Hercules}
+            {\footnotesize Kiểm thử giao tiếp UART và lệnh điều khiển qua Hercules}
         \end{column}
         \begin{column}{0.42\textwidth}
             \begin{block}{Kết quả kiểm thử Renode}
@@ -456,13 +470,15 @@
 \end{frame}
 
 % SLIDE 18
-\begin{frame}{Đánh giá tài nguyên Firmware \& So sánh mô phỏng}
+\begin{frame}{Đánh giá tài nguyên \& So sánh mô phỏng}
     \begin{columns}[T]
         \begin{column}{0.46\textwidth}
-            \begin{block}{Tài nguyên bộ nhớ (commit \texttt{2958e75})}
-                \scriptsize
+            \begin{block}{Tài nguyên bộ nhớ}
+                \footnotesize
                 \begin{table}
                     \centering
+                    \setlength{\tabcolsep}{3pt}
+                    \resizebox{\linewidth}{!}{%
                     \begin{tabular}{@{}lccc@{}}
                         \toprule
                         \textbf{Bộ nhớ} & \textbf{Đã dùng} & \textbf{Tổng} & \textbf{Tỷ lệ} \\
@@ -470,18 +486,19 @@
                         Flash & 25.992 B & 64 KB & 39,66\% \\
                         RAM & 12.108 B & 20 KB & 59,12\% \\
                         \bottomrule
-                    \end{tabular}
+                    \end{tabular}}
                 \end{table}
                 \vspace{0.1cm}
                 Nằm trong giới hạn an toàn của STM32F103C8T6.
             \end{block}
         \end{column}
-        \begin{column}{0.50\textwidth}
+        \begin{column}{0.52\textwidth}
             \begin{block}{So sánh Mokxi và Renode}
-                \scriptsize
+                \footnotesize
                 \begin{table}
                     \centering
-                    \begin{tabular}{@{}lll@{}}
+                    \setlength{\tabcolsep}{3pt}
+                    \begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}p{0.33\linewidth} >{\raggedright\arraybackslash}p{0.33\linewidth} @{}}
                         \toprule
                         \textbf{Tiêu chí} & \textbf{Mokxi} & \textbf{Renode} \\
                         \midrule
@@ -502,7 +519,6 @@
     \begin{columns}[T]
         \begin{column}{0.50\textwidth}
             \begin{block}{Kết quả đạt được}
-                \scriptsize
                 \begin{itemize}
                     \item \textbf{Phần cứng:} Schematic 0 lỗi ERC, PCB 2 lớp 0 lỗi, 0 cảnh báo DRC.
                     \item \textbf{Phần mềm:} Hoàn thiện 5 task FreeRTOS, Mutex, FSM, Hysteresis, USB CDC.
@@ -512,7 +528,6 @@
         \end{column}
         \begin{column}{0.46\textwidth}
             \begin{alertblock}{Hạn chế hiện tại}
-                \scriptsize
                 \begin{itemize}
                     \item Chưa có đầy đủ số liệu đo đạc trên mạch thật.
                     \item ADC dùng Polling (chưa DMA); dùng \texttt{osDelay()} thay vì \texttt{vTaskDelayUntil()}.
@@ -524,7 +539,7 @@
 \end{frame}
 
 % SLIDE 20
-\begin{frame}{Hướng phát triển \& Kết luận}
+\begin{frame}{Hướng phát triển}
     \begin{block}{Hướng phát triển trong tương lai}
         \begin{itemize}
             \item \textbf{Phần cứng:} Gia công PCB, hiệu chuẩn cảm biến thực tế, bổ sung cảm biến mực nước/lưu lượng.
@@ -532,11 +547,16 @@
             \item \textbf{Mở rộng:} Tích hợp Wi-Fi/IoT giám sát từ xa và tưới nhiều khu vực cây trồng.
         \end{itemize}
     \end{block}
-    \vspace{0.3cm}
+\end{frame}
+
+% SLIDE 21: CAM ON
+\begin{frame}[plain]
     \centering
-    \textbf{\Large Cảm ơn Thầy/Cô và các bạn đã lắng nghe!} \\
-    \vspace{0.15cm}
-    \small Nhóm 5 -- L01 -- Lập trình hệ thống nhúng
+    \vfill
+    {\LARGE\bfseries\color{structure} Cảm ơn Cô và các bạn đã lắng nghe!}\\[0.8cm]
+    \includegraphics[trim=218bp 118bp 212bp 64bp,clip,height=2.2cm]{logo_bk.png}\\[0.4cm]
+    {\small Tổ 5 - Nhóm L01}
+    \vfill
 \end{frame}
 
 \end{document}
