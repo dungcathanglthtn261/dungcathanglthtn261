@@ -1,5 +1,6 @@
 # Kiem thu tu dong: renode --console --disable-gui -e "include @test_irrigation.resc"
-# relay State: True = bom ON. ADC raw -> %: (raw-3164)*100/(1576-3164). SET 60, H 5.
+# Build voi SOIL_SENSOR_CALIBRATED=1, DRY=3164, WET=1576 truoc khi chay.
+# relay State: True = PA4 HIGH = bom ON. SET 60, H 5.
 mach create "irrigation"
 machine LoadPlatformDescription @irrigation.repl
 sysbus LoadELF @build/Project.elf

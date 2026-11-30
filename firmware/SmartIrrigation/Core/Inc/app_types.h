@@ -10,6 +10,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include "soil_calibration.h"
 
 typedef enum
 {
@@ -35,6 +36,10 @@ typedef struct
     system_mode_t mode;
     bool pump_on;
     bool sensor_valid;
+    uint16_t soil_raw;
+    bool adc_valid;
+    uint8_t lcd_address; /* 7-bit, 0 = khong san sang. */
+    soil_calibration_t calibration;
 } system_data_t;
 
 

@@ -12,6 +12,8 @@
 #include <stdbool.h>
 
 void soil_sensor_init(void);
+bool soil_sensor_read_raw(uint16_t *raw);
+bool soil_sensor_convert_percent(uint16_t raw, uint8_t *percent);
 
 /* Tra ve true khi doc thanh cong.
    Ghi do am 0..100 vao bien ma percent tro den. */
