@@ -1,7 +1,14 @@
 \documentclass[aspectratio=43]{beamer}
 
-\usepackage[utf8]{inputenc}
-\usepackage[T5]{fontenc}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5]{fontenc}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{Liberation Sans}{\setsansfont{Liberation Sans}}{\setsansfont{Noto Sans}}
+  \IfFontExistsTF{Liberation Mono}{\setmonofont{Liberation Mono}}{\setmonofont{Noto Sans Mono}}
+\fi
 \usepackage[vietnamese]{babel}
 \usepackage{graphicx}
 \usepackage{booktabs}
