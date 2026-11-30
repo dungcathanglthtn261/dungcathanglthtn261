@@ -7,7 +7,7 @@
 	(title_block
 		(title "Smart Irrigation System - Schematic")
 		(date "2026-11-06")
-		(rev "B")
+		(rev "C")
 		(company "HCMUT - LTHTN")
 		(comment 1 "STM32F103 Blue Pill (socketed) + FreeRTOS")
 	)
@@ -799,483 +799,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "smart_irrigation:LCD1602"
-			(pin_names
-				(offset 1.016)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "DS"
-				(at 11.43 18.01 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "LCD1602"
-				(at 0 -31.51 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x16_P2.54mm_Vertical"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "LCD1602_0_1"
-				(rectangle
-					(start -10.16 16.51)
-					(end 10.16 -16.51)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "LCD1602_1_1"
-				(pin passive line
-					(at -12.7 13.97 0)
-					(length 2.54)
-					(name "V0"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -12.7 11.43 0)
-					(length 2.54)
-					(name "RS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -12.7 8.89 0)
-					(length 2.54)
-					(name "E"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -12.7 6.35 0)
-					(length 2.54)
-					(name "D0"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -12.7 3.81 0)
-					(length 2.54)
-					(name "D1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -12.7 1.27 0)
-					(length 2.54)
-					(name "D2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -12.7 -1.27 0)
-					(length 2.54)
-					(name "D3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "10"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -12.7 -3.81 0)
-					(length 2.54)
-					(name "D4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "11"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -12.7 -6.35 0)
-					(length 2.54)
-					(name "D5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "12"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -12.7 -8.89 0)
-					(length 2.54)
-					(name "D6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "13"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -12.7 -11.43 0)
-					(length 2.54)
-					(name "D7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "14"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -12.7 -13.97 0)
-					(length 2.54)
-					(name "A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "15"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -7.62 -19.05 90)
-					(length 2.54)
-					(name "VSS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -19.05 90)
-					(length 2.54)
-					(name "RW"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 7.62 -19.05 90)
-					(length 2.54)
-					(name "K"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "16"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 19.05 270)
-					(length 2.54)
-					(name "VDD"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "smart_irrigation:Pot_Trim"
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "RV"
-				(at 0 4.04 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "Pot_Trim"
-				(at 0 -17.54 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "Pot_Trim_0_1"
-				(rectangle
-					(start -5.08 2.54)
-					(end 5.08 -2.54)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "Pot_Trim_1_1"
-				(pin passive line
-					(at -7.62 0 0)
-					(length 2.54)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 7.62 0 180)
-					(length 2.54)
-					(name "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -5.08 90)
-					(length 2.54)
-					(name "W"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "smart_irrigation:Conn_5V_IN"
 			(pin_names
 				(offset 1.016)
@@ -1817,7 +1340,7 @@
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "J"
-				(at 0 6.58 0)
+				(at 0 7.62 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1825,14 +1348,14 @@
 				)
 			)
 			(property "Value" "Conn_Soil_Sensor"
-				(at 0 -6.58 0)
+				(at 0 -7.62 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+			(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
 				(at 0 0 0)
 				(hide yes)
 				(effects
@@ -1850,7 +1373,7 @@
 					)
 				)
 			)
-			(property "Description" ""
+			(property "Description" "4-pin header to MH-Sensor-Series (LM393) soil moisture module (VCC, GND, DO, AO)"
 				(at 0 0 0)
 				(hide yes)
 				(effects
@@ -1861,8 +1384,8 @@
 			)
 			(symbol "Conn_Soil_Sensor_0_1"
 				(rectangle
-					(start -7.62 5.08)
-					(end 7.62 -5.08)
+					(start -10.16 6.35)
+					(end 10.16 -6.35)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -1874,406 +1397,28 @@
 			)
 			(symbol "Conn_Soil_Sensor_1_1"
 				(pin passive line
-					(at 10.16 2.54 180)
+					(at 12.7 3.81 180)
 					(length 2.54)
-					(name "VCC"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
+					(name "VCC" (effects (font (size 1.27 1.27))))
+					(number "1" (effects (font (size 1.27 1.27))))
 				)
 				(pin passive line
-					(at 10.16 0 180)
+					(at 12.7 1.27 180)
 					(length 2.54)
-					(name "AOUT"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
+					(name "AO" (effects (font (size 1.27 1.27))))
+					(number "4" (effects (font (size 1.27 1.27))))
 				)
 				(pin passive line
-					(at 10.16 -2.54 180)
+					(at 12.7 -1.27 180)
 					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
+					(name "DO" (effects (font (size 1.27 1.27))))
+					(number "3" (effects (font (size 1.27 1.27))))
 				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "smart_irrigation:Conn_UART"
-			(pin_names
-				(offset 1.016)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "J"
-				(at 0 6.58 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "Conn_UART"
-				(at 0 -6.58 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "Conn_UART_0_1"
-				(rectangle
-					(start -7.62 5.08)
-					(end 7.62 -5.08)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "Conn_UART_1_1"
 				(pin passive line
-					(at 10.16 2.54 180)
+					(at 12.7 -3.81 180)
 					(length 2.54)
-					(name "TX"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 10.16 0 180)
-					(length 2.54)
-					(name "RX"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 10.16 -2.54 180)
-					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "smart_irrigation:R"
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(pin_numbers
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "R"
-				(at 0 3.3 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "R"
-				(at 0 -3.3 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "R_0_1"
-				(rectangle
-					(start -2.54 1.016)
-					(end 2.54 -1.016)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "R_1_1"
-				(pin passive line
-					(at -5.08 0 0)
-					(length 2.54)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 0 180)
-					(length 2.54)
-					(name "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "smart_irrigation:C"
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(pin_numbers
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "C"
-				(at 0 3.3 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "C"
-				(at 0 -3.3 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "C_0_1"
-				(polyline
-					(pts
-						(xy -0.508 2.032) (xy -0.508 -2.032)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.508 2.032) (xy 0.508 -2.032)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "C_1_1"
-				(pin passive line
-					(at -3.81 0 0)
-					(length 3.302)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 3.81 0 180)
-					(length 3.302)
-					(name "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
+					(name "GND" (effects (font (size 1.27 1.27))))
+					(number "2" (effects (font (size 1.27 1.27))))
 				)
 			)
 			(embedded_fonts no)
@@ -2415,138 +1560,6 @@
 					(at 5.08 0 180)
 					(length 2.54)
 					(name "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "smart_irrigation:D"
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(pin_numbers
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "D"
-				(at 0 3.3 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "D"
-				(at 0 -3.3 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "D_0_1"
-				(polyline
-					(pts
-						(xy -1.27 1.27) (xy -1.27 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 0) (xy -1.27 0)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "D_1_1"
-				(pin passive line
-					(at -3.81 0 0)
-					(length 2.54)
-					(name "K"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 3.81 0 180)
-					(length 2.54)
-					(name "A"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2957,6 +1970,97 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "smart_irrigation:Conn_LCD_I2C"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "J"
+				(at 0 7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_LCD_I2C"
+				(at 0 -7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "4-pin header for LCD1602 I2C backpack (GND, VCC, SDA, SCL)"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_LCD_I2C_0_1"
+				(rectangle
+					(start -7.62 6.35)
+					(end 7.62 -6.35)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "Conn_LCD_I2C_1_1"
+				(pin passive line
+					(at -10.16 3.81 0)
+					(length 2.54)
+					(name "VCC" (effects (font (size 1.27 1.27))))
+					(number "2" (effects (font (size 1.27 1.27))))
+				)
+				(pin passive line
+					(at -10.16 1.27 0)
+					(length 2.54)
+					(name "SDA" (effects (font (size 1.27 1.27))))
+					(number "3" (effects (font (size 1.27 1.27))))
+				)
+				(pin passive line
+					(at -10.16 -1.27 0)
+					(length 2.54)
+					(name "SCL" (effects (font (size 1.27 1.27))))
+					(number "4" (effects (font (size 1.27 1.27))))
+				)
+				(pin passive line
+					(at -10.16 -3.81 0)
+					(length 2.54)
+					(name "GND" (effects (font (size 1.27 1.27))))
+					(number "1" (effects (font (size 1.27 1.27))))
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(wire
 		(pts
@@ -2980,126 +2084,6 @@
 	)
 	(wire
 		(pts
-			(xy 102.87 40.64) (xy 97.79 40.64)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 53c4bc23-67ed-4b37-83e9-ec4a86754112)
-	)
-	(wire
-		(pts
-			(xy 110.49 40.64) (xy 115.57 40.64)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid a0ea9559-13c9-447b-896e-6e7f97d24110)
-	)
-	(wire
-		(pts
-			(xy 102.87 55.88) (xy 97.79 55.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 618d5690-1ae2-4423-be12-50f702703e56)
-	)
-	(wire
-		(pts
-			(xy 110.49 55.88) (xy 115.57 55.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid faacd7df-ee0b-49a4-b59b-542087d1ee31)
-	)
-	(wire
-		(pts
-			(xy 50.8 88.9) (xy 55.88 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 1625d23b-ea70-4e4f-ab36-521739801dcc)
-	)
-	(wire
-		(pts
-			(xy 50.8 91.44) (xy 55.88 91.44)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 225e6420-1ae2-464c-9c58-7486d12ac95a)
-	)
-	(wire
-		(pts
-			(xy 50.8 93.98) (xy 55.88 93.98)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 249375b4-51da-4934-b446-c733eb1fc006)
-	)
-	(wire
-		(pts
-			(xy 102.87 91.44) (xy 97.79 91.44)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 58f74b66-0fb2-4e28-b06b-65fc9cb7960e)
-	)
-	(wire
-		(pts
-			(xy 110.49 91.44) (xy 115.57 91.44)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 0bd3ff2b-34f1-4a4c-a4c8-a2b543952ab8)
-	)
-	(wire
-		(pts
-			(xy 50.8 129.54) (xy 55.88 129.54)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 83b34263-e83a-4824-a3f1-1351689a1e6f)
-	)
-	(wire
-		(pts
-			(xy 50.8 132.08) (xy 55.88 132.08)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 0317d4b5-2f3c-41cf-9177-7ae2e7e030f2)
-	)
-	(wire
-		(pts
-			(xy 50.8 134.62) (xy 55.88 134.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 6309e010-bc25-4919-8778-00e1717b351b)
-	)
-	(wire
-		(pts
 			(xy 58.42 208.28) (xy 53.34 208.28)
 		)
 		(stroke
@@ -3117,26 +2101,6 @@
 			(type default)
 		)
 		(uuid 5a1551cd-54bd-4455-adb8-964550cc3ec9)
-	)
-	(wire
-		(pts
-			(xy 120.65 208.28) (xy 115.57 208.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 69966c4a-ef22-48b6-b5fa-0e931168770f)
-	)
-	(wire
-		(pts
-			(xy 128.27 208.28) (xy 133.35 208.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid a23c2e58-0007-46f8-b372-5652a922bf49)
 	)
 	(wire
 		(pts
@@ -3160,26 +2124,6 @@
 	)
 	(wire
 		(pts
-			(xy 120.65 223.52) (xy 115.57 223.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid a5b4b28e-c008-4e32-b715-bca3d13c7bd3)
-	)
-	(wire
-		(pts
-			(xy 128.27 223.52) (xy 133.35 223.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 87186377-c618-43ce-b4d5-fd7f8c494399)
-	)
-	(wire
-		(pts
 			(xy 58.42 238.76) (xy 53.34 238.76)
 		)
 		(stroke
@@ -3200,26 +2144,6 @@
 	)
 	(wire
 		(pts
-			(xy 120.65 238.76) (xy 115.57 238.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid fc6a43e9-6eea-4c08-9e5e-b6768c9f4363)
-	)
-	(wire
-		(pts
-			(xy 128.27 238.76) (xy 133.35 238.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid b422f8a9-9848-4a25-8840-a4fbbbffd377)
-	)
-	(wire
-		(pts
 			(xy 58.42 254) (xy 53.34 254)
 		)
 		(stroke
@@ -3237,46 +2161,6 @@
 			(type default)
 		)
 		(uuid 087d530c-ed23-468b-a998-2f2d5249df29)
-	)
-	(wire
-		(pts
-			(xy 120.65 254) (xy 115.57 254)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 41e610d0-11fb-41e0-89ec-ffdd75476661)
-	)
-	(wire
-		(pts
-			(xy 128.27 254) (xy 133.35 254)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid d5f20291-e598-4886-a7c8-329f608cca3a)
-	)
-	(wire
-		(pts
-			(xy 195.58 111.76) (xy 190.5 111.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid fe3116c5-6557-425b-8732-d555d86d2aac)
-	)
-	(wire
-		(pts
-			(xy 195.58 114.3) (xy 190.5 114.3)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 29988df1-7ff5-450e-a413-0f16f0b39f48)
 	)
 	(wire
 		(pts
@@ -3340,26 +2224,6 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 119.38) (xy 231.14 119.38)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid fabbff6d-8572-492c-9f2f-b838696f8026)
-	)
-	(wire
-		(pts
-			(xy 226.06 121.92) (xy 231.14 121.92)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 999ffdd4-4c11-4db6-804f-281f23fff2b0)
-	)
-	(wire
-		(pts
 			(xy 226.06 132.08) (xy 231.14 132.08)
 		)
 		(stroke
@@ -3367,26 +2231,6 @@
 			(type default)
 		)
 		(uuid 9fdc3ede-85df-4d3a-982b-f4f5d26f1072)
-	)
-	(wire
-		(pts
-			(xy 226.06 134.62) (xy 231.14 134.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 4ff9092f-4c0a-4522-a2b4-7748829c8265)
-	)
-	(wire
-		(pts
-			(xy 226.06 137.16) (xy 231.14 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid a5eaefb6-b139-4e64-8638-b1db47153e31)
 	)
 	(wire
 		(pts
@@ -3457,176 +2301,6 @@
 			(type default)
 		)
 		(uuid 555e3f63-fbea-4690-a05b-e3edb2eb5179)
-	)
-	(wire
-		(pts
-			(xy 317.5 64.77) (xy 312.42 64.77)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid e33c6e4b-bafc-46c0-bf5d-691934bb2a7f)
-	)
-	(wire
-		(pts
-			(xy 317.5 67.31) (xy 312.42 67.31)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid e08968b6-7161-4217-a589-5cd06d8711ac)
-	)
-	(wire
-		(pts
-			(xy 317.5 69.85) (xy 312.42 69.85)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 3a2c79c2-ec27-406f-bcf9-b698b1eb3b18)
-	)
-	(wire
-		(pts
-			(xy 317.5 82.55) (xy 312.42 82.55)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid d24a7a03-0f73-45ff-a213-892eb312cdce)
-	)
-	(wire
-		(pts
-			(xy 317.5 85.09) (xy 312.42 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid b9ad02d6-8a90-4557-89f7-88e858b81343)
-	)
-	(wire
-		(pts
-			(xy 317.5 87.63) (xy 312.42 87.63)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid bb9a0628-fdbd-429a-98c2-f8d4a0db13eb)
-	)
-	(wire
-		(pts
-			(xy 317.5 90.17) (xy 312.42 90.17)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 8b811b0b-1287-45f0-b897-911d03b58276)
-	)
-	(wire
-		(pts
-			(xy 317.5 92.71) (xy 312.42 92.71)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 73f8c684-8bb9-4441-8337-44d15d49da87)
-	)
-	(wire
-		(pts
-			(xy 322.58 97.79) (xy 322.58 102.87)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 01b7784c-3953-4752-9618-a2c89a102462)
-	)
-	(wire
-		(pts
-			(xy 330.2 97.79) (xy 330.2 102.87)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 1b40a981-e52e-4f64-9faf-6831494c270b)
-	)
-	(wire
-		(pts
-			(xy 337.82 97.79) (xy 337.82 102.87)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid b7dea2e1-086a-4520-b75d-2a627100934f)
-	)
-	(wire
-		(pts
-			(xy 330.2 59.69) (xy 330.2 54.61)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 28c93dd6-186f-41fd-99a5-fb6afd8e529d)
-	)
-	(wire
-		(pts
-			(xy 284.48 142.24) (xy 279.4 142.24)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid a2b3e9ca-eeb6-4d09-b2c6-a6dee4634857)
-	)
-	(wire
-		(pts
-			(xy 299.72 142.24) (xy 304.8 142.24)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid fee7042d-2de7-49e6-bb75-2a719f723c9b)
-	)
-	(wire
-		(pts
-			(xy 292.1 147.32) (xy 292.1 152.4)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid d29ba162-130b-4f40-a21e-08d6b9f888f0)
-	)
-	(wire
-		(pts
-			(xy 353.06 142.24) (xy 347.98 142.24)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid e37891ad-3460-4681-aff5-8a31c090a3bd)
-	)
-	(wire
-		(pts
-			(xy 363.22 142.24) (xy 368.3 142.24)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid af6cf4dc-505f-464b-8aa0-080267db76e7)
 	)
 	(wire
 		(pts
@@ -3718,26 +2392,6 @@
 		)
 		(uuid 990d5fd9-2bdd-4cb3-94ff-a364023e1b4a)
 	)
-	(wire
-		(pts
-			(xy 339.09 251.46) (xy 334.01 251.46)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 029ab9d9-9351-42b0-a889-7a9d69cf53ed)
-	)
-	(wire
-		(pts
-			(xy 346.71 251.46) (xy 351.79 251.46)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 638ad138-8e9e-45d1-86db-d4bbc512c187)
-	)
 	(no_connect
 		(at 195.58 116.84)
 		(uuid e600891d-a249-40e6-92d1-9af4b532be1b)
@@ -3819,60 +2473,20 @@
 		(uuid 5dd538b8-2fc1-4bdc-9e2a-d3cb85671027)
 	)
 	(no_connect
-		(at 317.5 72.39)
-		(uuid cf4d4573-22fc-42b3-b103-6e821373c59b)
+		(at 195.58 111.76)
+		(uuid 491c0ddd-e47e-4fa4-8742-6fe4c8eeb456)
 	)
 	(no_connect
-		(at 317.5 74.93)
-		(uuid a083c7c9-3813-4a3f-bd26-4450bf96f480)
+		(at 195.58 114.3)
+		(uuid 0712cf00-6341-4c8a-8b2c-a1233a78682e)
 	)
 	(no_connect
-		(at 317.5 77.47)
-		(uuid 25d732ba-d188-4532-9ad4-bf52a12d74e4)
+		(at 226.06 119.38)
+		(uuid 8a67ba77-2c98-436d-b4b2-3bbb4dda43f7)
 	)
 	(no_connect
-		(at 317.5 80.01)
-		(uuid d2d7390f-bb1f-43fd-af5d-0161af18dfc7)
-	)
-	(label "SOIL_ADC"
-		(at 55.88 91.44 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid bae1197e-7f8a-437e-9178-e5809b46d789)
-	)
-	(label "SOIL_ADC"
-		(at 97.79 91.44 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid da3097a2-ed04-475b-806f-8c998f891e3b)
-	)
-	(label "UART_TX"
-		(at 55.88 129.54 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid 09b7a651-ab53-4873-97b0-33918acb2207)
-	)
-	(label "UART_RX"
-		(at 55.88 132.08 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid 102983bd-fce2-461e-a705-32b87e6feddd)
+		(at 226.06 121.92)
+		(uuid 26c4eb76-edd1-481b-ba2d-a730912acdae)
 	)
 	(label "BTN_MODE"
 		(at 53.34 208.28 180)
@@ -3884,16 +2498,6 @@
 		)
 		(uuid 31e4bbc8-2bfc-44c3-adcf-46752776d05b)
 	)
-	(label "BTN_MODE"
-		(at 115.57 208.28 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid a25f85fe-3fc8-4407-acbd-7a42e04d5d6f)
-	)
 	(label "BTN_UP"
 		(at 53.34 223.52 180)
 		(effects
@@ -3903,16 +2507,6 @@
 			(justify right bottom)
 		)
 		(uuid 6dfd230b-37cb-4bc1-b0e4-45d851e9981e)
-	)
-	(label "BTN_UP"
-		(at 115.57 223.52 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid a2879003-b683-4de4-8b8b-1a9721059804)
 	)
 	(label "BTN_DOWN"
 		(at 53.34 238.76 180)
@@ -3924,16 +2518,6 @@
 		)
 		(uuid ec468631-1b47-43b4-a70c-2ba3d118868d)
 	)
-	(label "BTN_DOWN"
-		(at 115.57 238.76 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid 84c21ea5-defe-4ab1-bced-380b31510eb7)
-	)
 	(label "BTN_PUMP"
 		(at 53.34 254 180)
 		(effects
@@ -3943,36 +2527,6 @@
 			(justify right bottom)
 		)
 		(uuid e44effc9-e883-4efa-9010-416707b144eb)
-	)
-	(label "BTN_PUMP"
-		(at 115.57 254 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid f3b9ed2f-d7d5-4e92-8f31-c44bb8d4787e)
-	)
-	(label "LCD_D6"
-		(at 190.5 111.76 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid 0367b567-340d-4b03-8f0f-01d1297e814a)
-	)
-	(label "LCD_D7"
-		(at 190.5 114.3 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid 4f1e58a7-4fca-4fb2-b953-595aa831ff90)
 	)
 	(label "BTN_MODE"
 		(at 190.5 142.24 180)
@@ -4014,7 +2568,7 @@
 		)
 		(uuid a100311b-93ed-4a13-9868-b82084238ac4)
 	)
-	(label "LCD_D5"
+	(label "I2C2_SDA"
 		(at 231.14 114.3 0)
 		(effects
 			(font
@@ -4024,7 +2578,7 @@
 		)
 		(uuid 9753cf56-7a0b-4c49-a5dd-b0a6632fe61f)
 	)
-	(label "LCD_D4"
+	(label "I2C2_SCL"
 		(at 231.14 116.84 0)
 		(effects
 			(font
@@ -4033,26 +2587,6 @@
 			(justify left bottom)
 		)
 		(uuid fb82a5b8-9392-4bfa-955d-ba5357339d76)
-	)
-	(label "LCD_E"
-		(at 231.14 119.38 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid 46224d21-e5d1-4103-b4cc-7e5fbd718de0)
-	)
-	(label "LCD_RS"
-		(at 231.14 121.92 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid 7aa0a005-b967-4ae0-a933-dcd72c7d13a3)
 	)
 	(label "RELAY_IN"
 		(at 231.14 132.08 0)
@@ -4064,26 +2598,6 @@
 		)
 		(uuid b325c27a-fca5-459f-8063-87d6d7b9ce3a)
 	)
-	(label "UART_RX"
-		(at 231.14 134.62 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid 9865d3e5-41f7-4f5a-8b6f-f9ae02215f72)
-	)
-	(label "UART_TX"
-		(at 231.14 137.16 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid 7bf4a428-da77-4bce-8a27-ccde93d4aa43)
-	)
 	(label "SOIL_ADC"
 		(at 231.14 142.24 0)
 		(effects
@@ -4093,106 +2607,6 @@
 			(justify left bottom)
 		)
 		(uuid 612a22f9-ca63-4e86-a995-765377e59d16)
-	)
-	(label "LCD_V0"
-		(at 312.42 64.77 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid a32216a8-f01d-468b-83fd-1866b2a9c35f)
-	)
-	(label "LCD_RS"
-		(at 312.42 67.31 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid f0a25bcc-d860-4ad1-aadf-2041046871af)
-	)
-	(label "LCD_E"
-		(at 312.42 69.85 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid 9c84dcbf-4b75-48ce-9396-e5ffb3be648a)
-	)
-	(label "LCD_D4"
-		(at 312.42 82.55 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid e32ddf2f-0017-4d8b-863b-f7c577786d34)
-	)
-	(label "LCD_D5"
-		(at 312.42 85.09 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid 10f71684-af5f-4a16-9b0f-bd33a7dbb0b3)
-	)
-	(label "LCD_D6"
-		(at 312.42 87.63 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid ca89871f-97d4-445b-9c37-3c2f82ca65fa)
-	)
-	(label "LCD_D7"
-		(at 312.42 90.17 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid 76342b78-fb09-4788-9afc-c76971293dad)
-	)
-	(label "LCD_A"
-		(at 312.42 92.71 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid 8c2436fd-7ac1-4c6d-b2c8-d3f81aa2fe01)
-	)
-	(label "LCD_V0"
-		(at 292.1 152.4 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid 1b8f5cfc-eecd-4ab7-92a0-80348029aa1f)
-	)
-	(label "LCD_A"
-		(at 368.3 142.24 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid 0e368475-3ddf-47bf-9521-801275019e07)
 	)
 	(label "RELAY_IN"
 		(at 314.96 193.04 180)
@@ -4244,15 +2658,157 @@
 		)
 		(uuid 3528f2e6-ce8e-4d49-a8fa-f5c02837420a)
 	)
-	(label "PUMP_P"
-		(at 334.01 251.46 180)
+	(no_connect
+		(at 226.06 134.62)
+		(uuid ceba0ded-6be6-4feb-83bd-f626ee8290a8)
+	)
+	(no_connect
+		(at 226.06 137.16)
+		(uuid 216784b1-112d-4273-aca6-a6d084b3b3e3)
+	)
+	(wire
+		(pts
+			(xy 320.04 78.74) (xy 314.96 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid b50dc528-6b0e-4f60-be24-14b81c3ce92b)
+	)
+	(wire
+		(pts
+			(xy 314.96 78.74) (xy 314.96 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 3b86c70d-5094-4e41-9f66-5e70b6255eae)
+	)
+	(wire
+		(pts
+			(xy 320.04 81.28) (xy 309.88 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 3afa8f8b-ba77-4dad-b124-07f0a6ebb82a)
+	)
+	(wire
+		(pts
+			(xy 320.04 83.82) (xy 309.88 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid f77b1af9-f4b6-4e45-b50c-e4d94e1063b4)
+	)
+	(wire
+		(pts
+			(xy 320.04 86.36) (xy 314.96 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 2daf32b8-0637-4d42-9b94-c4b1ee9e7d84)
+	)
+	(wire
+		(pts
+			(xy 314.96 86.36) (xy 314.96 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 086248ef-cbca-4d54-9e6c-36a6be3ca8ba)
+	)
+	(label "I2C2_SDA"
+		(at 309.88 81.28 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid 8cc3cdca-5bd6-4e5a-9e1c-e00e9e674d5f)
+		(uuid 8f2f2eb0-3b63-48e6-a96e-38429c18b4aa)
+	)
+	(label "I2C2_SCL"
+		(at 309.88 83.82 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid 2c503864-4e18-4005-bd22-1db702bf3d4e)
+	)
+	(wire
+		(pts
+			(xy 93.98 91.44) (xy 99.06 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 9524f839-a438-4c5d-9355-4777814cddbf)
+	)
+	(wire
+		(pts
+			(xy 99.06 91.44) (xy 99.06 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 8484a451-0fbf-4915-9607-b2cfe15ba2e6)
+	)
+	(wire
+		(pts
+			(xy 93.98 93.98) (xy 104.14 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 79b882b4-e8dd-4e34-819f-95441ab6204a)
+	)
+	(wire
+		(pts
+			(xy 93.98 99.06) (xy 99.06 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid ea913cf5-bc93-45dc-ac55-3ae023fef148)
+	)
+	(wire
+		(pts
+			(xy 99.06 99.06) (xy 99.06 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid adbd0219-9d6f-46f2-b128-eba719b64da4)
+	)
+	(no_connect
+		(at 93.98 96.52)
+		(uuid 8a2c795c-a801-4c92-952d-21315fde1d44)
+	)
+	(label "SOIL_ADC"
+		(at 104.14 93.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 73dad21d-0f18-4ea3-9d4a-3fdc1af122fc)
 	)
 	(text "KHỐI NGUỒN"
 		(exclude_from_sim no)
@@ -4265,7 +2821,7 @@
 		)
 		(uuid d5560861-6a9c-4e87-896b-696c4bd5d609)
 	)
-	(text "CẢM BIẾN ĐỘ ẨM ĐẤT (analog)"
+	(text "CẢM BIẾN ĐỘ ẨM ĐẤT (Đầu dò → MH-Sensor-Series LM393 → PA0)"
 		(exclude_from_sim no)
 		(at 25.4 78.74 0)
 		(effects
@@ -4276,7 +2832,7 @@
 		)
 		(uuid a99bd0d4-c727-40ea-916a-1071876abf3d)
 	)
-	(text "UART → PC (USB-UART, nối chéo TX/RX)"
+	(text "GIAO TIẾP PC (USB CDC)"
 		(exclude_from_sim no)
 		(at 25.4 119.38 0)
 		(effects
@@ -4287,7 +2843,18 @@
 		)
 		(uuid 1565502c-1a1c-4b28-b91c-0b444b571a90)
 	)
-	(text "NẠP CODE: cắm ST-Link vào header SWD có sẵn trên Blue Pill"
+	(text "Cắm cáp USB-C trực tiếp vào cổng USB trên Blue Pill (PA11/PA12 nội board)"
+		(exclude_from_sim no)
+		(at 25.4 129.54 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid edcd443c-f50b-43ef-8f45-f124cb8015e0)
+	)
+	(text "NẠP CODE: cắm ST-Link vào header SWD trên Blue Pill (SWDIO=PA13, SWCLK=PA14, GND, tùy chọn NRST)"
 		(exclude_from_sim no)
 		(at 25.4 165.1 0)
 		(effects
@@ -4298,7 +2865,7 @@
 		)
 		(uuid cd9fc080-582f-4ba0-813d-807fc1614b51)
 	)
-	(text "NÚT NHẤN (pull-up nội, chống dội bằng C + phần mềm)"
+	(text "NÚT NHẤN (pull-up nội, chống dội phần mềm)"
 		(exclude_from_sim no)
 		(at 25.4 198.12 0)
 		(effects
@@ -4320,7 +2887,7 @@
 		)
 		(uuid b020c9c8-663c-4588-b241-6dc6ea63b772)
 	)
-	(text "LCD 16x2 (HD44780, 4-bit) - cắm vào header cái 16 chân"
+	(text "LCD 16×2 I²C (module KVSUN HW-061 / PCF8574 — 4 dây)"
 		(exclude_from_sim no)
 		(at 279.4 33.02 0)
 		(effects
@@ -4353,7 +2920,7 @@
 		)
 		(uuid e9a95566-ac40-453e-9d79-dfa1f68142c3)
 	)
-	(text "- Cảm biến cấp 3V3 để AOUT không vượt 3.3V (ADC1_IN0 = PA0)."
+	(text "- Module MH-Sensor-Series cấp 3V3 để chân AO không vượt 3.3V (ADC1_IN0 = PA0); DO để trống."
 		(exclude_from_sim no)
 		(at 142.24 241.3 0)
 		(effects
@@ -4364,7 +2931,7 @@
 		)
 		(uuid 8e47657e-e41e-4df7-9e3b-ce6324c23e76)
 	)
-	(text "- Module relay thường kích mức THẤP (active-low): chỉnh trong relay_pump.c."
+	(text "- Module relay kích mức CAO (active-high): PA4 HIGH = bật bơm, PA4 LOW = tắt bơm."
 		(exclude_from_sim no)
 		(at 142.24 246.38 0)
 		(effects
@@ -4375,7 +2942,7 @@
 		)
 		(uuid 1e0766b0-7da5-48ac-8f69-d0e25a25cb17)
 	)
-	(text "- LCD cấp 5V, tín hiệu 3.3V từ MCU (thường chạy được; nếu lỗi dùng level shifter)."
+	(text "- LCD 1602 I²C (HW-061) cấp 5V; PB10=SCL, PB11=SDA (5V-tolerant, open-drain) nối thẳng 4 dây tới J6."
 		(exclude_from_sim no)
 		(at 142.24 251.46 0)
 		(effects
@@ -4407,6 +2974,89 @@
 			(justify left bottom)
 		)
 		(uuid 19e5f135-679d-46c7-b34f-1e0cf7a7b803)
+	)
+	(text "- Giao tiếp PC qua cổng USB-C tích hợp trên Blue Pill (USB CDC Virtual COM, PA11/PA12)."
+		(exclude_from_sim no)
+		(at 142.24 266.7 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 8f073320-5168-4275-b8cd-4e6e4886ba02)
+	)
+	(rectangle
+		(start 25.4 88.9)
+		(end 53.34 101.6)
+		(stroke
+			(width 0.254)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid b4efc3d8-38e5-4f5d-b901-f48246b52e1d)
+	)
+	(polyline
+		(pts
+			(xy 53.34 92.71) (xy 71.12 92.71)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(uuid 8b8571c4-4549-4987-9af1-fa92cc659b5a)
+	)
+	(polyline
+		(pts
+			(xy 53.34 97.79) (xy 71.12 97.79)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(uuid 647472fc-4f97-4cc4-9fe3-8e233b2ed4d1)
+	)
+	(text "Đầu dò độ ẩm"
+		(exclude_from_sim no)
+		(at 39.37 93.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid 842b941c-8473-4b15-a719-47b3da40a845)
+	)
+	(text "(Soil Probe 2 chân)"
+		(exclude_from_sim no)
+		(at 39.37 96.52 0)
+		(effects
+			(font
+				(size 1.1 1.1)
+			)
+		)
+		(uuid e77ac7a1-09f3-4b0d-81a3-d897d0b89575)
+	)
+	(text "(ngoài board)"
+		(exclude_from_sim no)
+		(at 39.37 99.3 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+		)
+		(uuid 8abcbd37-df71-4523-b865-7abc09fbdffd)
+	)
+	(text "2 dây đầu dò"
+		(exclude_from_sim no)
+		(at 62.23 91.44 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+		)
+		(uuid 9cd084c4-819f-44bb-af6b-7cacd11deaae)
 	)
 	(symbol
 		(lib_id "smart_irrigation:Conn_5V_IN")
@@ -4606,402 +3256,8 @@
 		)
 	)
 	(symbol
-		(lib_id "smart_irrigation:C")
-		(at 106.68 40.64 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid c61bfa34-e2d1-4990-a9c3-1f7741f272f7)
-		(property "Reference" "C10"
-			(at 106.68 37.34 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "100uF"
-			(at 106.68 43.94 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm"
-			(at 106.68 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 106.68 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 106.68 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid e884948c-6bd8-464d-a4d6-afede0f6e131)
-		)
-		(pin "2"
-			(uuid 9c52d614-13d0-41ad-a897-6ba42c050717)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "C10")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 97.79 40.64 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid d40865e2-2cd0-4175-84a8-eb71fc7f0aed)
-		(property "Reference" "#PWR03"
-			(at 97.79 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 97.79 36.83 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 97.79 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 97.79 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 97.79 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 140b4718-ad37-4922-b164-ffd8906b00dd)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR03")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 115.57 40.64 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid c5be0e69-66ae-45d3-a1e2-dfbcb1751d53)
-		(property "Reference" "#PWR04"
-			(at 115.57 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 115.57 44.45 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 115.57 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 115.57 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 115.57 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 5823d526-492e-40c0-97de-5c84189b7ff3)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR04")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "smart_irrigation:C")
-		(at 106.68 55.88 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid bfd444c4-2682-434d-840c-a46e06f2b58e)
-		(property "Reference" "C11"
-			(at 106.68 52.58 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "100nF"
-			(at 106.68 59.18 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
-			(at 106.68 55.88 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 106.68 55.88 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 106.68 55.88 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid d08b2c38-fa88-44ce-bfc8-4a5f1c6f6e60)
-		)
-		(pin "2"
-			(uuid eecf0029-d9a2-446c-970b-64846017aace)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "C11")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 97.79 55.88 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid 55055079-1949-4518-833c-0ab8a0560dc3)
-		(property "Reference" "#PWR05"
-			(at 97.79 55.88 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 97.79 52.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 97.79 55.88 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 97.79 55.88 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 97.79 55.88 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 5372fbb5-7d01-4334-b8f0-a4c49776cca7)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR05")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 115.57 55.88 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid b05621dc-8c0c-4bdb-8205-4e8d186cdfca)
-		(property "Reference" "#PWR06"
-			(at 115.57 55.88 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 115.57 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 115.57 55.88 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 115.57 55.88 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 115.57 55.88 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid f23b7205-7e3b-4ce7-acc8-01cc338ed269)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR06")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "smart_irrigation:Conn_Soil_Sensor")
-		(at 40.64 91.44 0)
+		(at 81.28 95.25 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -5009,23 +3265,23 @@
 		(dnp no)
 		(uuid b6ea08c3-b5bc-4a53-87a9-997ff2492021)
 		(property "Reference" "J4"
-			(at 40.64 84.86 0)
+			(at 81.28 86.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "SOIL_SENSOR"
-			(at 40.64 98.02 0)
+		(property "Value" "MH-Sensor-Series (LM393)"
+			(at 81.28 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
-			(at 40.64 91.44 0)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+			(at 81.28 95.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -5034,7 +3290,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 40.64 91.44 0)
+			(at 81.28 95.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -5042,8 +3298,8 @@
 				)
 			)
 		)
-		(property "Description" ""
-			(at 40.64 91.44 0)
+		(property "Description" "4-pin header to MH-Sensor-Series (LM393) soil moisture module (VCC, GND, DO, AO)"
+			(at 81.28 95.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -5052,13 +3308,16 @@
 			)
 		)
 		(pin "1"
-			(uuid ae0535f5-4c37-4bb5-8b1b-c7698c462e41)
+			(uuid 382e1ca1-da5f-4b20-8367-21570a19aae9)
+		)
+		(pin "4"
+			(uuid 72018477-4c97-41d8-bc99-3644c5e826a4)
 		)
 		(pin "3"
-			(uuid 897c940b-c874-4e30-9c92-945c0c882ffd)
+			(uuid ebebb11d-f5fa-41ce-9e81-511944364bc3)
 		)
 		(pin "2"
-			(uuid bcf6b9e6-a6ff-40c1-b433-c84983652f6f)
+			(uuid c62e20b9-32b6-483e-ab28-4d4bbff3a627)
 		)
 		(instances
 			(project "smart_irrigation"
@@ -5071,7 +3330,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 55.88 88.9 0)
+		(at 99.06 86.36 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -5079,7 +3338,7 @@
 		(dnp no)
 		(uuid ce225e9c-e6e8-4cdb-9ad6-bd0f84c817ab)
 		(property "Reference" "#PWR07"
-			(at 55.88 88.9 0)
+			(at 99.06 86.36 0)
 			(hide yes)
 			(effects
 				(font
@@ -5088,7 +3347,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 55.88 85.09 0)
+			(at 99.06 82.55 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5096,7 +3355,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 55.88 88.9 0)
+			(at 99.06 86.36 0)
 			(hide yes)
 			(effects
 				(font
@@ -5105,7 +3364,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 55.88 88.9 0)
+			(at 99.06 86.36 0)
 			(hide yes)
 			(effects
 				(font
@@ -5114,7 +3373,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 55.88 88.9 0)
+			(at 99.06 86.36 0)
 			(hide yes)
 			(effects
 				(font
@@ -5136,7 +3395,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 55.88 93.98 0)
+		(at 99.06 104.14 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -5144,7 +3403,7 @@
 		(dnp no)
 		(uuid 62ea3633-9836-4a53-9d8d-ca9b87fd25df)
 		(property "Reference" "#PWR08"
-			(at 55.88 93.98 0)
+			(at 99.06 104.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -5153,7 +3412,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 55.88 97.79 0)
+			(at 99.06 107.95 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5161,7 +3420,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 55.88 93.98 0)
+			(at 99.06 104.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -5170,7 +3429,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 55.88 93.98 0)
+			(at 99.06 104.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -5179,7 +3438,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 55.88 93.98 0)
+			(at 99.06 104.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -5194,273 +3453,6 @@
 			(project "smart_irrigation"
 				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
 					(reference "#PWR08")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "smart_irrigation:C")
-		(at 106.68 91.44 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid c1aad230-7e9e-412b-9bbe-c13391422e97)
-		(property "Reference" "C1"
-			(at 106.68 88.14 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "100nF"
-			(at 106.68 94.74 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
-			(at 106.68 91.44 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 106.68 91.44 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 106.68 91.44 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid fb69ea56-3a3f-46d2-8204-35201ccdd925)
-		)
-		(pin "2"
-			(uuid abbf2bb3-6b01-439e-9cbd-8faae6c13694)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "C1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 115.57 91.44 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid f7c8ee0b-2f0c-4475-a1a4-c53a38e3b865)
-		(property "Reference" "#PWR09"
-			(at 115.57 91.44 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 115.57 95.25 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 115.57 91.44 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 115.57 91.44 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 115.57 91.44 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 6816b453-3a5a-436e-a9df-8587db64c8b8)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR09")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "smart_irrigation:Conn_UART")
-		(at 40.64 132.08 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid 4f186789-01b4-4bfa-b72c-b024b80dd817)
-		(property "Reference" "J3"
-			(at 40.64 125.5 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "UART_PC"
-			(at 40.64 138.66 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
-			(at 40.64 132.08 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 40.64 132.08 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 40.64 132.08 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid 8249cedd-c922-4d2f-8296-a35ee15a243f)
-		)
-		(pin "3"
-			(uuid 72eb0b08-91e8-462e-b3e4-86229a4f506d)
-		)
-		(pin "1"
-			(uuid 28c6e7a4-477c-49da-a6b0-52ea9ad8abbe)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "J3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 55.88 134.62 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid 16cdd85e-0e19-4574-90ec-71acb561e556)
-		(property "Reference" "#PWR10"
-			(at 55.88 134.62 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 55.88 138.43 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 55.88 134.62 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 55.88 134.62 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 55.88 134.62 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 339c5ad4-cf5b-46ec-8c60-43601ad4fead)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR10")
 					(unit 1)
 				)
 			)
@@ -5599,138 +3591,6 @@
 		)
 	)
 	(symbol
-		(lib_id "smart_irrigation:C")
-		(at 124.46 208.28 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid 7e3e67dd-a8c0-4f37-b236-cdd32c66c254)
-		(property "Reference" "C2"
-			(at 124.46 204.98 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "100nF"
-			(at 124.46 211.58 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
-			(at 124.46 208.28 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 124.46 208.28 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 124.46 208.28 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 5354e27b-4163-4361-aaa0-0319fe54027c)
-		)
-		(pin "2"
-			(uuid 9d6172a6-e2cd-4a1a-bc18-3c4cf0111903)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "C2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 133.35 208.28 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid de1e0f8d-3861-4d1f-9d0f-f776b55b5508)
-		(property "Reference" "#PWR12"
-			(at 133.35 208.28 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 133.35 212.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 133.35 208.28 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 133.35 208.28 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 133.35 208.28 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid a99fa968-bedd-4881-9fd0-6d58b3743eff)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR12")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "smart_irrigation:SW_Push")
 		(at 63.5 223.52 0)
 		(unit 1)
@@ -5857,138 +3717,6 @@
 			(project "smart_irrigation"
 				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
 					(reference "#PWR13")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "smart_irrigation:C")
-		(at 124.46 223.52 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid 5136df24-5cc9-4cae-b587-a2a62b080150)
-		(property "Reference" "C3"
-			(at 124.46 220.22 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "100nF"
-			(at 124.46 226.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
-			(at 124.46 223.52 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 124.46 223.52 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 124.46 223.52 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid e99ed1fc-1455-4e2b-bb3d-e4f53598196d)
-		)
-		(pin "2"
-			(uuid 5d44148e-c090-4d94-96fe-7bcf0ca46413)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "C3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 133.35 223.52 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid bc00baa2-d64a-43ce-90d1-bb7c728d2daf)
-		(property "Reference" "#PWR14"
-			(at 133.35 223.52 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 133.35 227.33 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 133.35 223.52 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 133.35 223.52 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 133.35 223.52 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 34261dd0-055c-43bd-a7d2-1057d889ac13)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR14")
 					(unit 1)
 				)
 			)
@@ -6127,138 +3855,6 @@
 		)
 	)
 	(symbol
-		(lib_id "smart_irrigation:C")
-		(at 124.46 238.76 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid d11dec5a-23bf-4ba9-b0f7-1dedc01f7d16)
-		(property "Reference" "C4"
-			(at 124.46 235.46 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "100nF"
-			(at 124.46 242.06 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
-			(at 124.46 238.76 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 124.46 238.76 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 124.46 238.76 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid e70e525b-3814-43ac-a917-bb8eca902064)
-		)
-		(pin "2"
-			(uuid eebc8b87-d925-4b56-a9b4-2e6ae4a47c28)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "C4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 133.35 238.76 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid 541f77a3-2dd0-4231-90ec-886e1bb55182)
-		(property "Reference" "#PWR16"
-			(at 133.35 238.76 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 133.35 242.57 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 133.35 238.76 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 133.35 238.76 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 133.35 238.76 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 749ba3e6-c288-4b42-b961-e65aac3449e8)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR16")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "smart_irrigation:SW_Push")
 		(at 63.5 254 0)
 		(unit 1)
@@ -6391,138 +3987,6 @@
 		)
 	)
 	(symbol
-		(lib_id "smart_irrigation:C")
-		(at 124.46 254 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid 2b069295-353d-4bc4-95d6-8e36803baeaa)
-		(property "Reference" "C5"
-			(at 124.46 250.7 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "100nF"
-			(at 124.46 257.3 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
-			(at 124.46 254 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 124.46 254 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 124.46 254 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 6a1d0e3b-fa5c-40f8-8886-89f6ad18810e)
-		)
-		(pin "2"
-			(uuid a45591ca-ccba-4794-81e4-33667e844aa0)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "C5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 133.35 254 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid c92463f6-23ce-4aea-8581-2e43d9e0b14f)
-		(property "Reference" "#PWR18"
-			(at 133.35 254 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 133.35 257.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 133.35 254 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 133.35 254 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 133.35 254 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 08d6fa1e-d926-4005-a192-6e5fbca05771)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR18")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "smart_irrigation:BluePill_Socket")
 		(at 210.82 132.08 0)
 		(unit 1)
@@ -6532,7 +3996,7 @@
 		(dnp no)
 		(uuid 4c10fa36-6baa-4628-bdc7-8de5f93cdbbc)
 		(property "Reference" "U1"
-			(at 224.79 107.72 0)
+			(at 226.06 106.68 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6540,7 +4004,7 @@
 			)
 		)
 		(property "Value" "BluePill_STM32F103C8"
-			(at 210.82 169.94 0)
+			(at 210.82 172.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7094,32 +4558,32 @@
 		)
 	)
 	(symbol
-		(lib_id "smart_irrigation:LCD1602")
-		(at 330.2 78.74 0)
+		(lib_id "smart_irrigation:Conn_LCD_I2C")
+		(at 330.2 82.55 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid 873c1ef8-6612-4601-b483-cdaf4ac72c37)
-		(property "Reference" "DS1"
-			(at 341.63 60.73 0)
+		(uuid 0c5131b5-0d55-4985-83f4-5951797d95f5)
+		(property "Reference" "J6"
+			(at 330.2 73.66 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "LCD1602"
-			(at 330.2 110.25 0)
+		(property "Value" "LCD1602_I2C (HW-061)"
+			(at 330.2 91.44 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x16_P2.54mm_Vertical"
-			(at 330.2 78.74 0)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+			(at 330.2 82.55 0)
 			(hide yes)
 			(effects
 				(font
@@ -7128,7 +4592,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 330.2 78.74 0)
+			(at 330.2 82.55 0)
 			(hide yes)
 			(effects
 				(font
@@ -7136,262 +4600,31 @@
 				)
 			)
 		)
-		(property "Description" ""
-			(at 330.2 78.74 0)
+		(property "Description" "4-pin header for LCD1602 I2C backpack (GND, VCC, SDA, SCL)"
+			(at 330.2 82.55 0)
 			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
+		)
+		(pin "2"
+			(uuid a57ba68b-6b15-4986-bf81-33152b5a4aeb)
 		)
 		(pin "3"
-			(uuid c174f272-e1a9-4db9-9df6-908a9892c838)
+			(uuid a9c2fddb-9dec-47e8-a174-9138482208db)
 		)
 		(pin "4"
-			(uuid c85a8c36-6884-40a7-852a-474c889c5bcc)
-		)
-		(pin "6"
-			(uuid 553c9635-6b2a-4bce-b9c6-3ee4cfb4f011)
-		)
-		(pin "7"
-			(uuid 957a7b6b-3a37-47b6-91be-ebc4ce07a13e)
-		)
-		(pin "8"
-			(uuid eae435ce-c296-4269-809e-fb74b32dad61)
-		)
-		(pin "9"
-			(uuid 924726ae-145e-44ad-accd-31911b9a0605)
-		)
-		(pin "10"
-			(uuid 089ec9f1-209e-4a1d-a67b-3bc6fd6dc6c4)
-		)
-		(pin "11"
-			(uuid 3603da35-42fb-47a5-80ef-fba5b2dfa182)
-		)
-		(pin "12"
-			(uuid e4da6a23-3a80-4d40-bcce-3612942f2faf)
-		)
-		(pin "13"
-			(uuid 6b3b0660-36dc-4ea9-a49f-b64c98354598)
-		)
-		(pin "14"
-			(uuid a0596d82-7f9e-4415-b2ca-8ad617a5b224)
-		)
-		(pin "15"
-			(uuid 45f9927a-94f7-41e1-bbe1-bff3d066a4e1)
+			(uuid 6063f093-da8d-4c42-bbc6-0a8517502979)
 		)
 		(pin "1"
-			(uuid c7157882-816e-4a2f-8ae9-dffa36290567)
-		)
-		(pin "5"
-			(uuid 96ffc9e1-3c83-49ad-93d4-80ce599286de)
-		)
-		(pin "16"
-			(uuid aaeaebe1-ff29-4e90-803d-e8ce6f1b9c19)
-		)
-		(pin "2"
-			(uuid 68283ca9-8a38-4613-9402-0db2a7b3b98a)
+			(uuid 632fc2ed-47a6-449b-9560-e24dbcdc9024)
 		)
 		(instances
 			(project "smart_irrigation"
 				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "DS1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 322.58 102.87 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid b2682bd2-cadc-4502-837f-7c727d280bbf)
-		(property "Reference" "#PWR25"
-			(at 322.58 102.87 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 322.58 106.68 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 322.58 102.87 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 322.58 102.87 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 322.58 102.87 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 675386eb-0b84-4ea0-b238-5e6f543b085d)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR25")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 330.2 102.87 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid ae43f526-eaf1-4f1b-82f7-a066e2c11602)
-		(property "Reference" "#PWR26"
-			(at 330.2 102.87 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 330.2 106.68 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 330.2 102.87 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 330.2 102.87 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 330.2 102.87 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid af0ae13f-4ddc-4950-99cc-56d9ac7910ea)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR26")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 337.82 102.87 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid fcfc6d79-3bc9-410a-aaa9-199052a57198)
-		(property "Reference" "#PWR27"
-			(at 337.82 102.87 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 337.82 106.68 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 337.82 102.87 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 337.82 102.87 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 337.82 102.87 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 76de316c-8138-43d0-aa13-5fd5b97f762f)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR27")
+					(reference "J6")
 					(unit 1)
 				)
 			)
@@ -7399,150 +4632,15 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 330.2 54.61 0)
+		(at 314.96 73.66 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid 85b9d25f-8041-4762-bd3a-4f28b28551ec)
-		(property "Reference" "#PWR28"
-			(at 330.2 54.61 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 330.2 50.8 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 330.2 54.61 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 330.2 54.61 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 330.2 54.61 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 81ac287d-9c9c-4c1a-b051-bf739c7512bc)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR28")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "smart_irrigation:Pot_Trim")
-		(at 292.1 142.24 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid 4058e075-ddf3-4296-946c-ec5d1c265050)
-		(property "Reference" "RV1"
-			(at 292.1 138.2 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "10k (tương phản)"
-			(at 292.1 159.78 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical"
-			(at 292.1 142.24 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 292.1 142.24 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 292.1 142.24 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid bd225121-be4f-4f9d-9b6e-1763b8b2b198)
-		)
-		(pin "3"
-			(uuid 031abe02-dad2-4f1a-8e56-9a5f4eaaca28)
-		)
-		(pin "2"
-			(uuid 02b05481-52a4-4f97-8fc0-9e3265db4ff7)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "RV1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 279.4 142.24 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid 3fb64feb-eab6-4382-88f3-790542b7d426)
+		(uuid 7db47198-ff51-4474-887d-530821fbb788)
 		(property "Reference" "#PWR29"
-			(at 279.4 142.24 0)
+			(at 314.96 73.66 0)
 			(hide yes)
 			(effects
 				(font
@@ -7551,7 +4649,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 279.4 138.43 0)
+			(at 314.96 69.85 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7559,7 +4657,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 279.4 142.24 0)
+			(at 314.96 73.66 0)
 			(hide yes)
 			(effects
 				(font
@@ -7568,7 +4666,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 279.4 142.24 0)
+			(at 314.96 73.66 0)
 			(hide yes)
 			(effects
 				(font
@@ -7577,7 +4675,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 279.4 142.24 0)
+			(at 314.96 73.66 0)
 			(hide yes)
 			(effects
 				(font
@@ -7586,7 +4684,7 @@
 			)
 		)
 		(pin "1"
-			(uuid f256f0bc-0c1b-4480-851a-c354fe40cf5b)
+			(uuid e482455c-e5fb-4c3c-aaf6-2a26de6bdfd0)
 		)
 		(instances
 			(project "smart_irrigation"
@@ -7599,15 +4697,15 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 304.8 142.24 0)
+		(at 314.96 91.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid 24cbd28f-589f-4d8d-b35b-f6eff0aeee9e)
+		(uuid 5bc79bd5-2fe1-4426-9366-a49dc8e76eb2)
 		(property "Reference" "#PWR30"
-			(at 304.8 142.24 0)
+			(at 314.96 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -7616,7 +4714,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 304.8 146.05 0)
+			(at 314.96 95.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7624,7 +4722,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 304.8 142.24 0)
+			(at 314.96 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -7633,7 +4731,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 304.8 142.24 0)
+			(at 314.96 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -7642,7 +4740,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 304.8 142.24 0)
+			(at 314.96 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -7651,144 +4749,12 @@
 			)
 		)
 		(pin "1"
-			(uuid 68592a3d-def5-4a44-b4ae-fad18fc5fcd0)
+			(uuid 5ba05caa-9364-4ce2-8a3d-eb2bac557db3)
 		)
 		(instances
 			(project "smart_irrigation"
 				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
 					(reference "#PWR30")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "smart_irrigation:R")
-		(at 358.14 142.24 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid a43b09a4-0302-4dcb-a4cd-3be490c0f1a4)
-		(property "Reference" "R1"
-			(at 358.14 138.94 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "220R (đèn nền)"
-			(at 358.14 145.54 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
-			(at 358.14 142.24 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 358.14 142.24 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 358.14 142.24 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 7f3c99e5-715b-4e09-86f4-c37d4c6b55aa)
-		)
-		(pin "2"
-			(uuid f314753e-508c-456d-9deb-7b961f767331)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "R1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 347.98 142.24 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid 0633ffe0-3d26-40b6-834e-0d4124ff7a1d)
-		(property "Reference" "#PWR31"
-			(at 347.98 142.24 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 347.98 138.43 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 347.98 142.24 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 347.98 142.24 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 347.98 142.24 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 7ea4bd19-fea5-439e-b0ef-311b34fb0645)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR31")
 					(unit 1)
 				)
 			)
@@ -8320,138 +5286,6 @@
 			(project "smart_irrigation"
 				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
 					(reference "#PWR35")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "smart_irrigation:D")
-		(at 342.9 251.46 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid 3009c930-fc16-4c7a-b8fc-c00860d869cb)
-		(property "Reference" "D1"
-			(at 342.9 248.16 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "1N4007 (flyback)"
-			(at 342.9 254.76 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
-			(at 342.9 251.46 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 342.9 251.46 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 342.9 251.46 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 91e69bc2-3f65-43c2-b25f-aa1c9876fc63)
-		)
-		(pin "2"
-			(uuid 83aff92c-306b-499b-a765-80507cc11684)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "D1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 351.79 251.46 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid aee521a7-0f92-4989-a6f1-7ab09db00403)
-		(property "Reference" "#PWR36"
-			(at 351.79 251.46 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 351.79 255.27 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 351.79 251.46 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 351.79 251.46 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 351.79 251.46 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid 032b2190-12dc-4402-ba27-a687b4d23b5a)
-		)
-		(instances
-			(project "smart_irrigation"
-				(path "/f532251e-18e5-48be-aeb5-6b172b107b8d"
-					(reference "#PWR36")
 					(unit 1)
 				)
 			)

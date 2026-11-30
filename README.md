@@ -31,12 +31,12 @@ simulation/mokxi/    diagram.json (định dạng Wokwi) + sketch.ino để mô 
 
 | Khối | Chân | Ghi chú |
 |---|---|---|
-| Cảm biến độ ẩm | PA0 (ADC1_IN0) | Cấp 3V3, tụ lọc 100 nF |
-| UART → PC | PA2 TX, PA3 RX (USART2) | 115200 8N1, nối chéo TX/RX với USB-UART |
-| Relay | PA4 | Module relay 5V, kích mức **thấp** |
-| LCD 16x2 (4-bit) | RS PB0, E PB1, D4–D7 PB10–PB13 | RW nối GND, biến trở 10k chỉnh tương phản, 220 Ω đèn nền |
-| Nút MODE / UP / DOWN / PUMP | PB5 / PB6 / PB7 / PB8 | Pull-up nội, nhấn = LOW, tụ 100 nF chống dội |
-| Nạp / debug | Header SWD trên Blue Pill | PA13/PA14 không có trên 2 hàng chân bên hông |
+| Cảm biến độ ẩm | PA0 (ADC1_IN0) | Đầu dò 2 chân → module MH-Sensor-Series (LM393) → header 4 chân J4 (VCC=3V3, GND, DO để trống, AO→PA0) |
+| Giao tiếp PC (USB CDC) | Cổng USB-C trên Blue Pill (PA11/PA12) | Virtual COM Port qua USB tích hợp (PA2/PA3 để trống; cần bật USB CDC trong firmware) |
+| Relay | PA4 | Module relay 5V, kích mức **cao** (HIGH = bật bơm, LOW = tắt bơm) |
+| LCD 16x2 I²C | PB10 (I2C2_SCL), PB11 (I2C2_SDA) | Module KVSUN HW-061 (PCF8574) cấp 5V, nối thẳng 4 dây tới header `J6` (`GND, VCC, SDA, SCL`; PB10/PB11 là chân 5V-tolerant, open-drain) |
+| Nút MODE / UP / DOWN / PUMP | PB5 / PB6 / PB7 / PB8 | Pull-up nội, nhấn = LOW, chống dội phần mềm |
+| Nạp / debug | Header SWD trên Blue Pill | SWDIO=PA13, SWCLK=PA14, GND (tùy chọn NRST); PA13/PA14 không có trên 2 hàng chân bên hông |
 
 ## Phần cứng (KiCad)
 
@@ -45,9 +45,9 @@ riêng đã khai báo trong `sym-lib-table` / `fp-lib-table` của project (đư
 
 - Board 100 × 100 mm, 2 lớp, mặt dưới phủ đồng GND, 4 lỗ M3.
 - Blue Pill cắm qua 2 hàng **header cái 1x20** (hàng cách nhau 15.24 mm), không hàn trực tiếp.
-- LCD cắm qua header cái 16 chân; relay module gắn ngoài (J7 điều khiển, J8 tiếp điểm COM/NO).
+- LCD 1602 I²C (HW-061) cắm qua header 4 chân (J6); relay module gắn ngoài (J7 điều khiển, J8 tiếp điểm COM/NO).
 - Dây tín hiệu 0.5 mm, dây nguồn 1.0 mm, khoảng cách 0.3 mm.
-- ERC: 0 lỗi. DRC: 0 lỗi, còn 4 cảnh báo silkscreen của footprint nút nhấn chuẩn KiCad.
+- ERC: 0 lỗi. DRC: 0 lỗi, 0 cảnh báo.
 
 **Cần kiểm tra trước khi đặt mạch:** in PCB tỉ lệ 1:1 để ướm Blue Pill thật (pinout, khoảng
 cách hàng, chiều USB) và hướng lỗ luồn dây của cầu đấu vít.
