@@ -1,0 +1,734 @@
+
+% ==================================================
+% CHƯƠNG 4: THIẾT KẾ PHẦN MỀM
+% ==================================================
+
+\chuong{Thiết kế phần mềm}
+
+\section{KIẾN TRÚC PHẦN MỀM}
+
+Firmware được xây dựng bằng ngôn ngữ C, sử dụng
+thư viện STM32 HAL và hệ điều hành FreeRTOS thông
+qua giao diện CMSIS-RTOS v1.
+
+Chương trình được tổ chức theo kiến trúc mô-đun,
+phân chia chức năng điều khiển, quản lý tác vụ
+và giao tiếp ngoại vi thành các thành phần
+độc lập \cite{lecture,repository}.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{tikzpicture}[
+        b/.style={draw,rounded corners=3pt,
+        minimum width=11cm,minimum height=0.95cm,
+        align=center,font=\small},
+        >=latex
+    ]
+
+    \node[b,fill=blue!10] (a) at (0,0)
+        {APPLICATION -- FSM và Hysteresis};
+
+    \node[b,fill=cyan!10] (b) at (0,-1.5)
+        {FREERTOS -- Sensor, Button, Control,
+        Display, UART};
+
+    \node[b,fill=green!10] (c) at (0,-3)
+        {DRIVER -- Sensor, Button, Relay, LCD, UART};
+
+    \node[b,fill=orange!10] (d) at (0,-4.5)
+        {STM32 HAL -- GPIO, ADC, USART, Timer};
+
+    \node[b,fill=gray!15] (e) at (0,-6)
+        {HARDWARE -- STM32F103C8T6 và ngoại vi};
+
+    \draw[<->] (a)--(b);
+    \draw[<->] (b)--(c);
+    \draw[<->] (c)--(d);
+    \draw[<->] (d)--(e);
+
+    \end{tikzpicture}
+    \caption{Kiến trúc tổng thể phần mềm}
+    \label{fig:software_architecture}
+\end{figure}
+
+\subsection{Tổ chức mã nguồn}
+
+Mã nguồn firmware được lưu trong thư mục
+\texttt{firmware/SmartIrrigation}.
+
+Các file khai báo được đặt trong Core/Inc,
+các file cài đặt được đặt trong Core/Src.
+Thư mục Drivers chứa STM32 HAL và CMSIS;
+Middlewares chứa mã nguồn FreeRTOS.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Các mô-đun phần mềm chính}
+    \small
+    \begin{tabular}{|p{0.37\linewidth}|p{0.51\linewidth}|}
+        \hline
+        \textbf{File} & \textbf{Chức năng} \\ \hline
+        \texttt{main.c} & Khởi tạo hệ thống. \\ \hline
+        \texttt{freertos.c} & Quản lý tác vụ và Mutex. \\ \hline
+        \texttt{app\_config.h} & Thông số cấu hình. \\ \hline
+        \texttt{app\_types.h} & Kiểu dữ liệu ứng dụng. \\ \hline
+        \texttt{soil\_sensor.c} & Đọc và xử lý ADC. \\ \hline
+        \texttt{button.c} & Đọc và chống dội nút nhấn. \\ \hline
+        \texttt{irrigation\_control.c} & FSM và Hysteresis. \\ \hline
+        \texttt{relay\_pump.c} & Điều khiển relay. \\ \hline
+        \texttt{lcd16x02.c} & Điều khiển LCD1602. \\ \hline
+        \texttt{uart\_comm.c} & Truyền nhận UART. \\ \hline
+    \end{tabular}
+\end{table}
+
+
+\section{KHỞI TẠO HỆ THỐNG}
+
+Hàm main() thực hiện khởi tạo HAL, cấu hình
+xung clock hệ thống, GPIO, ADC1 và USART2.
+Sau đó, chương trình tạo Mutex, các tác vụ
+và khởi động bộ lập lịch FreeRTOS.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[
+        width=0.85\linewidth,
+        height=0.65\textheight,
+        keepaspectratio
+    ]{hinh/0_main.png}
+    \caption{Lưu đồ khởi tạo chương trình chính}
+    \label{fig:main_flowchart}
+\end{figure}
+
+Sau khi bộ lập lịch hoạt động, các chức năng
+ứng dụng được thực thi trong các tác vụ riêng
+thay vì vòng lặp chính của chương trình.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Cấu hình ngoại vi}
+    \small
+    \begin{tabular}{|p{0.29\linewidth}|p{0.59\linewidth}|}
+        \hline
+        \textbf{Ngoại vi} & \textbf{Cấu hình} \\ \hline
+        System Clock & 72 MHz. \\ \hline
+        GPIO & Nút nhấn Input Pull-up, relay và LCD Output. \\ \hline
+        ADC1 & Channel 0, PA0, 12 bit. \\ \hline
+        USART2 & 115200 baud, 8N1. \\ \hline
+        SysTick & Tạo tick cho FreeRTOS. \\ \hline
+        TIM2 & Cơ sở thời gian HAL. \\ \hline
+        DWT & Tạo trễ micro giây cho LCD. \\ \hline
+    \end{tabular}
+\end{table}
+
+
+\section{THIẾT KẾ DỮ LIỆU HỆ THỐNG}
+
+Các thông tin vận hành được lưu trong cấu trúc
+\texttt{system\_data\_t}, khai báo tại
+\texttt{app\_types.h}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Cấu trúc dữ liệu dùng chung}
+    \small
+    \begin{tabular}{|p{0.36\linewidth}|p{0.52\linewidth}|}
+        \hline
+        \textbf{Trường dữ liệu} & \textbf{Ý nghĩa} \\ \hline
+        \texttt{soil\_percent} & Độ ẩm đất hiện tại. \\ \hline
+        \texttt{setpoint\_percent} & Ngưỡng độ ẩm cài đặt. \\ \hline
+        \texttt{mode} & Trạng thái của FSM. \\ \hline
+        \texttt{pump\_on} & Trạng thái điều khiển bơm. \\ \hline
+        \texttt{sensor\_valid} & Cờ hợp lệ của cảm biến. \\ \hline
+    \end{tabular}
+\end{table}
+
+Biến toàn cục \texttt{g\_system\_data} lưu trữ
+cấu trúc dữ liệu trên. Ngưỡng mặc định bằng 60\%,
+độ ẩm ban đầu bằng 0, cờ cảm biến hợp lệ và trạng
+thái bơm đều bằng false.
+
+Mặc dù biến toàn cục được khởi tạo với MODE\_AUTO,
+hàm khởi tạo bộ điều khiển trong Control Task
+sẽ đưa hệ thống về MODE\_IDLE.
+
+Dữ liệu được bảo vệ bằng Mutex khi các tác vụ
+thực hiện đọc hoặc cập nhật.
+
+
+\section{MÁY TRẠNG THÁI VÀ THUẬT TOÁN ĐIỀU KHIỂN}
+
+\subsection{Thiết kế FSM}
+
+Máy trạng thái được triển khai trong mô-đun
+\texttt{irrigation\_control.c}, bao gồm bốn
+trạng thái IDLE, AUTO, MANUAL và ERROR.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Chức năng các trạng thái FSM}
+    \small
+    \begin{tabular}{|c|p{0.68\linewidth}|}
+        \hline
+        \textbf{Trạng thái} & \textbf{Chức năng} \\ \hline
+        IDLE & Chờ dữ liệu cảm biến hợp lệ, bơm OFF. \\ \hline
+        AUTO & Điều khiển tự động bằng Hysteresis. \\ \hline
+        MANUAL & Bật hoặc tắt bơm theo lệnh người dùng. \\ \hline
+        ERROR & Xử lý lỗi cảm biến trong AUTO, bơm OFF. \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{tikzpicture}[
+        s/.style={draw,rounded corners=6pt,
+        minimum width=2.8cm,minimum height=1cm,
+        align=center,font=\small},
+        >=latex
+    ]
+
+    \node[s,fill=gray!15] (idle) at (0,0) {IDLE};
+    \node[s,fill=green!12] (auto) at (0,-2.5) {AUTO};
+    \node[s,fill=red!10] (err) at (-4,-5) {ERROR};
+    \node[s,fill=blue!10] (man) at (4,-5) {MANUAL};
+
+    \draw[->,thick] (idle)--
+        node[right,font=\scriptsize]{ADC hợp lệ}(auto);
+
+    \draw[->] (auto) to[bend right=20]
+        node[left,font=\scriptsize]{ADC lỗi}(err);
+
+    \draw[->] (err) to[bend right=20]
+        node[above,sloped,font=\scriptsize]
+        {ADC hợp lệ}(auto);
+
+    \draw[->] (auto) to[bend left=20]
+        node[right,font=\scriptsize]{MODE}(man);
+
+    \draw[->] (man) to[bend left=20]
+        node[above,sloped,font=\scriptsize]{MODE}(auto);
+
+    \draw[->] (idle.east)--(5.6,0)
+        --node[right,font=\scriptsize]{MODE}(5.6,-5)
+        --(man.east);
+
+    \draw[->] (err.south)--(-4,-6.3)
+        --node[below,font=\scriptsize]{MODE}(4,-6.3)
+        --(man.south);
+
+    \end{tikzpicture}
+    \caption{Sơ đồ chuyển trạng thái FSM}
+    \label{fig:irrigation_fsm}
+\end{figure}
+
+Mỗi lần chuyển trạng thái, chương trình đặt
+biến điều khiển bơm về false. Khi chuyển sang
+AUTO, trạng thái bơm được xác định lại trong
+quá trình cập nhật bộ điều khiển.
+
+Nếu cảm biến không hợp lệ trong AUTO, hệ thống
+chuyển sang ERROR. Khi dữ liệu hợp lệ trở lại,
+hệ thống tự động phục hồi về AUTO.
+
+Trong MANUAL, máy bơm được điều khiển bằng
+lệnh người sử dụng, không phụ thuộc trực tiếp
+vào độ ẩm hoặc cờ hợp lệ của cảm biến.
+
+
+\subsection{Thuật toán Hysteresis}
+
+Trong chế độ AUTO, chương trình sử dụng biên
+Hysteresis bằng 5 điểm phần trăm.
+
+Quy luật điều khiển được xác định:
+
+\begin{equation}
+    P_{k+1}=
+    \begin{cases}
+        1,&H<H_{\mathrm{set}}-5\\
+        0,&H\geq H_{\mathrm{set}}+5\\
+        P_k,&\text{các trường hợp còn lại}
+    \end{cases}
+\end{equation}
+
+Với ngưỡng mặc định bằng 60\%, máy bơm bật
+khi độ ẩm nhỏ hơn 55\% và tắt khi độ ẩm
+lớn hơn hoặc bằng 65\%.
+
+Thuật toán chỉ được thực hiện trong AUTO
+khi dữ liệu cảm biến hợp lệ.
+
+Mã giả của quá trình cập nhật bộ điều khiển:
+
+\begin{verbatim}
+IF mode == IDLE:
+    IF sensor_valid:
+        Enter AUTO
+
+ELSE IF mode == AUTO:
+    IF NOT sensor_valid:
+        Enter ERROR
+    ELSE IF soil < setpoint - 5:
+        Pump = ON
+    ELSE IF soil >= setpoint + 5:
+        Pump = OFF
+
+ELSE IF mode == ERROR:
+    IF sensor_valid:
+        Enter AUTO
+
+ELSE IF mode == MANUAL:
+    Keep pump state
+
+Update relay output
+\end{verbatim}
+
+Việc chuyển trạng thái luôn đặt biến điều
+khiển bơm về OFF. Trong vùng Hysteresis,
+chương trình giữ nguyên trạng thái bơm.
+
+
+\subsection{Xử lý sự kiện}
+
+Các sự kiện từ nút nhấn và UART được
+xử lý thông qua cùng một mô-đun điều khiển.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Quy tắc xử lý các sự kiện}
+    \small
+    \begin{tabular}{|c|p{0.70\linewidth}|}
+        \hline
+        \textbf{Sự kiện} & \textbf{Hành động} \\ \hline
+        MODE & MANUAL chuyển về AUTO; các trạng thái khác
+        chuyển sang MANUAL. \\ \hline
+        UP & Tăng ngưỡng 5 điểm phần trăm, tối đa 90\%. \\ \hline
+        DOWN & Giảm ngưỡng 5 điểm phần trăm, tối thiểu 10\%. \\ \hline
+        PUMP & Đảo trạng thái bơm trong MANUAL. \\ \hline
+    \end{tabular}
+\end{table}
+
+
+\section{THIẾT KẾ CÁC TÁC VỤ FREERTOS}
+
+\subsection{Cấu hình và phân chia tác vụ}
+
+FreeRTOS sử dụng bộ lập lịch preemptive
+với tần số tick 1000 Hz. Chương trình tạo
+năm tác vụ thông qua giao diện CMSIS-RTOS
+\cite{cmsis,freertos}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Cấu hình năm tác vụ FreeRTOS}
+    \label{tab:freertos_tasks}
+    \small
+    \begin{tabular}{|l|c|l|c|}
+        \hline
+        \textbf{Task} &
+        \textbf{Delay (ms)} &
+        \textbf{Priority} &
+        \textbf{Stack (word)} \\ \hline
+        Button & 20 & Normal & 128 \\ \hline
+        Sensor & 1000 & Normal & 128 \\ \hline
+        Control & 100 & Above Normal & 128 \\ \hline
+        Display & 200 & Below Normal & 384 \\ \hline
+        UART & 1000 & Below Normal & 384 \\ \hline
+    \end{tabular}
+\end{table}
+
+Control Task có mức ưu tiên cao nhất trong
+năm tác vụ ứng dụng. Button Task có khoảng
+thời gian chờ nhỏ nhất để đáp ứng thao tác
+người dùng.
+
+Display và UART có mức ưu tiên thấp hơn
+do không trực tiếp quyết định trạng thái
+máy bơm.
+
+Các giá trị thời gian trên là tham số
+osDelay(), không phải chu kỳ thực thi
+được bảo đảm tuyệt đối.
+
+
+\subsection{Sensor Task}
+
+Sensor Task đọc tám mẫu ADC, tính giá trị
+trung bình và chuyển đổi thành độ ẩm.
+
+Sau khi thực hiện phép đo, tác vụ yêu cầu
+Mutex để cập nhật cờ sensor\_valid và giá trị
+độ ẩm nếu dữ liệu hợp lệ.
+
+Nếu xảy ra lỗi, giá trị độ ẩm hợp lệ gần
+nhất được giữ lại. Tác vụ giải phóng Mutex
+và chờ 1000 ms trước vòng xử lý tiếp theo.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[
+        width=0.90\linewidth,
+        height=0.70\textheight,
+        keepaspectratio
+    ]{hinh/1_sensor.png}
+    \caption{Lưu đồ hoạt động của Sensor Task}
+    \label{fig:sensor_task_flow}
+\end{figure}
+
+
+\subsection{Button Task}
+
+Button Task gọi hàm button\_process()
+để đọc và chống dội nút nhấn.
+
+Khi phát hiện sự kiện nhấn hợp lệ,
+tác vụ tăng bộ đếm tương ứng với nút
+MODE, UP, DOWN hoặc PUMP.
+
+Button Task không trực tiếp cập nhật
+FSM hoặc điều khiển relay.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[
+        width=0.90\linewidth,
+        height=0.62\textheight,
+        keepaspectratio
+    ]{hinh/2_button.png}
+    \caption{Lưu đồ xử lý nút nhấn của Button Task}
+    \label{fig:button_task_flow}
+\end{figure}
+
+
+\subsection{Control Task}
+
+Control Task thực hiện xử lý các sự kiện
+nút nhấn và UART, cập nhật FSM, thuật toán
+Hysteresis và trạng thái relay.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]
+        {hinh/3_control.png}
+    \caption{Lưu đồ thuật toán điều khiển của Control Task}
+    \label{fig:control_task_flow}
+\end{figure}
+
+Các sự kiện được xử lý theo từng loại,
+đối chiếu bộ đếm phát sinh với bộ đếm
+đã xử lý.
+
+Việc tập trung các hành động điều khiển
+trong một tác vụ giúp hạn chế xung đột
+giữa các nguồn sự kiện.
+
+
+\subsection{Display Task}
+
+Display Task lấy bản sao dữ liệu hệ thống
+trong vùng bảo vệ Mutex. Sau khi giải phóng
+Mutex, tác vụ định dạng hai dòng ký tự
+và ghi lên LCD1602.
+
+Ví dụ nội dung hiển thị:
+
+\begin{verbatim}
+SOIL 40% SET 60%
+AUTO  PUMP:ON
+\end{verbatim}
+
+Khi cảm biến không hợp lệ, LCD hiển thị
+SOIL ERR. Các giá trị trong ví dụ trên
+chỉ nhằm minh họa định dạng.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[
+        width=0.85\linewidth,
+        height=0.55\textheight,
+        keepaspectratio
+    ]{hinh/4_display.png}
+    \caption{Lưu đồ cập nhật màn hình của Display Task}
+    \label{fig:display_task_flow}
+\end{figure}
+
+
+\subsection{UART Task}
+
+UART Task định kỳ lấy bản sao dữ liệu
+hệ thống, giải phóng Mutex rồi truyền
+bản tin trạng thái đến máy tính.
+
+Khoảng thời gian chờ của tác vụ bằng
+1000 ms. Việc tiếp nhận lệnh UART được
+thực hiện thông qua ngắt USART2.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[
+        width=0.85\linewidth,
+        height=0.55\textheight,
+        keepaspectratio
+    ]{hinh/5_uart.png}
+    \caption{Lưu đồ truyền dữ liệu của UART Task}
+    \label{fig:uart_task_flow}
+\end{figure}
+
+
+\subsection{Đánh giá dung lượng stack}
+
+Với kích thước mỗi word bằng 4 byte,
+tổng dung lượng stack cấu hình của
+năm tác vụ ứng dụng là:
+
+\begin{equation}
+    M_{\mathrm{stack}}=
+    (3\times128+2\times384)\times4
+    =4608\,\mathrm{B}
+\end{equation}
+
+Giá trị trên chưa bao gồm TCB, Idle Task,
+Mutex và các thành phần khác của FreeRTOS.
+
+Dung lượng heap được cấu hình bằng
+8192 byte. Mức sử dụng bộ nhớ thực tế
+cần được đánh giá thêm trong quá trình
+kiểm thử.
+
+
+\section{ĐỒNG BỘ DỮ LIỆU VÀ XỬ LÝ SỰ KIỆN}
+
+\subsection{Đồng bộ bằng Mutex}
+
+Sensor, Control, Display và UART Task
+cùng truy cập cấu trúc g\_system\_data.
+
+Mutex được tạo khi khởi tạo FreeRTOS.
+Các tác vụ sử dụng osMutexWait() để
+yêu cầu quyền truy cập và osMutexRelease()
+để giải phóng tài nguyên.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{tikzpicture}[
+        b/.style={draw,rounded corners=3pt,
+        minimum width=3.3cm,minimum height=0.9cm,
+        font=\small,align=center},
+        >=latex
+    ]
+
+    \node[b,fill=blue!10] (s) at (-4,2) {Sensor Task};
+    \node[b,fill=orange!12] (c) at (4,2) {Control Task};
+    \node[b,fill=green!12] (m) at (0,0) {Mutex};
+    \node[b,fill=gray!10] (data) at (0,-1.7)
+        {\texttt{g\_system\_data}};
+    \node[b] (d) at (-4,-3.5) {Display Task};
+    \node[b] (u) at (4,-3.5) {UART Task};
+
+    \draw[->] (s)--(m);
+    \draw[<->] (c)--(m);
+    \draw[<->,thick] (m)--(data);
+    \draw[<->] (d.north)--(-4,0)--(m.west);
+    \draw[<->] (u.north)--(4,0)--(m.east);
+
+    \end{tikzpicture}
+    \caption{Đồng bộ dữ liệu giữa các tác vụ}
+    \label{fig:mutex_architecture}
+\end{figure}
+
+Sensor Task thực hiện chuyển đổi ADC
+bên ngoài vùng bảo vệ Mutex.
+
+Display và UART Task chỉ giữ Mutex
+trong thời gian sao chép dữ liệu,
+không giữ Mutex trong quá trình
+giao tiếp với thiết bị ngoại vi.
+
+
+\subsection{Cơ chế bộ đếm sự kiện}
+
+Firmware sử dụng hai mảng bộ đếm riêng:
+
+\begin{itemize}
+    \item \texttt{g\_button\_press\_count}:
+    ghi nhận sự kiện nút nhấn.
+
+    \item \texttt{g\_uart\_press\_count}:
+    ghi nhận sự kiện UART.
+\end{itemize}
+
+Mỗi mảng gồm bốn phần tử tương ứng
+với bốn loại sự kiện điều khiển.
+
+Control Task sử dụng các bộ đếm cục bộ
+để xác định số sự kiện chưa xử lý.
+
+Trong trường hợp không xảy ra tràn,
+số sự kiện đang chờ được xác định:
+
+\begin{equation}
+    N_i=C_i-D_i
+\end{equation}
+
+Trong đó $C_i$ là số sự kiện phát sinh,
+$D_i$ là số sự kiện đã xử lý.
+
+Cơ chế này ghi nhận được nhiều sự kiện
+cùng loại nhưng không bảo toàn thứ tự
+thời gian giữa các loại sự kiện.
+Đây là điểm có thể cải tiến bằng
+Message Queue.
+
+
+\section{THIẾT KẾ CÁC DRIVER}
+
+\subsection{Driver cảm biến độ ẩm}
+
+Mô-đun soil\_sensor.c thực hiện chuyển đổi
+ADC bằng các hàm HAL:
+
+\begin{itemize}
+    \item HAL\_ADC\_Start(): bắt đầu chuyển đổi.
+    \item HAL\_ADC\_PollForConversion(): chờ kết quả.
+    \item HAL\_ADC\_GetValue(): đọc giá trị ADC.
+    \item HAL\_ADC\_Stop(): kết thúc chuyển đổi.
+\end{itemize}
+
+Chương trình lấy trung bình tám mẫu,
+kiểm tra khoảng hợp lệ từ 1276 đến
+3464 và chuyển đổi sang độ ẩm theo
+công thức ở Chương 2.
+
+Nếu một phép chuyển đổi thất bại hoặc
+giá trị trung bình không hợp lệ,
+hàm đọc cảm biến trả về false.
+
+
+\subsection{Driver nút nhấn}
+
+Mô-đun button.c sử dụng phương pháp
+chống dội bằng ba mẫu liên tiếp.
+
+Khi mức logic hiện tại khác trạng thái
+ổn định, bộ đếm được tăng. Khi đủ số
+mẫu xác nhận, trạng thái mới được
+chấp nhận.
+
+Sự kiện nhấn chỉ phát sinh khi trạng thái
+ổn định chuyển sang mức LOW.
+
+
+\subsection{Driver relay}
+
+Mô-đun relay\_pump.c điều khiển
+relay kích mức thấp tại chân PA4.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Các hàm điều khiển relay}
+    \small
+    \begin{tabular}{|p{0.43\linewidth}|p{0.45\linewidth}|}
+        \hline
+        \textbf{Hàm} & \textbf{Chức năng} \\ \hline
+        \texttt{relay\_pump\_init()} & Khởi tạo relay. \\ \hline
+        \texttt{relay\_pump\_set()} & Cập nhật đầu ra PA4. \\ \hline
+        \texttt{relay\_pump\_is\_on()} &
+        Đọc trạng thái điều khiển đã lưu. \\ \hline
+    \end{tabular}
+\end{table}
+
+PA4 ở mức LOW tương ứng với bật bơm,
+mức HIGH tương ứng với tắt bơm.
+
+Trạng thái này phản ánh lệnh điều khiển,
+không phải phản hồi từ máy bơm thực tế.
+
+
+\subsection{Driver LCD1602}
+
+Mô-đun lcd16x02.c sử dụng giao tiếp
+song song 4 bit. Mỗi byte được chia
+thành hai nibble, truyền bốn bit cao
+trước và bốn bit thấp sau.
+
+Bộ đếm DWT tạo trễ phục vụ giao tiếp
+LCD. Với tần số CPU bằng 72 MHz,
+số chu kỳ cần thiết để tạo khoảng
+trễ $t_{\mu s}$ là:
+
+\begin{equation}
+    N_{\mathrm{cycle}}=72t_{\mu s}
+\end{equation}
+
+Các lệnh khởi tạo chính gồm 0x28
+để chọn chế độ 4 bit, 0x0C để
+bật hiển thị, 0x06 để tăng địa chỉ
+và 0x01 để xóa màn hình.
+
+
+\section{GIAO TIẾP UART}
+
+\subsection{Truyền dữ liệu trạng thái}
+
+USART2 hoạt động với tốc độ 115200 baud,
+định dạng khung 8N1.
+
+Mô-đun uart\_comm.c sử dụng bộ đệm
+truyền tĩnh 96 byte và cờ tx\_busy.
+
+Bản tin được định dạng bằng snprintf()
+và truyền bằng HAL\_UART\_Transmit\_IT().
+
+\begin{verbatim}
+SOIL: 40% | SET: 60% | MODE: AUTO | PUMP: ON
+\end{verbatim}
+
+Khi quá trình truyền đang hoạt động,
+chương trình không ghi đè lên bộ đệm.
+Cờ bận được xóa khi quá trình truyền
+hoàn thành hoặc xảy ra lỗi.
+
+
+\subsection{Nhận lệnh điều khiển}
+
+Chương trình nhận từng byte bằng
+HAL\_UART\_Receive\_IT().
+
+Hàm HAL\_UART\_RxCpltCallback()
+giải mã ký tự và tăng bộ đếm
+sự kiện tương ứng.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Các lệnh điều khiển UART}
+    \small
+    \begin{tabular}{|c|p{0.32\linewidth}|p{0.36\linewidth}|}
+        \hline
+        \textbf{Lệnh} &
+        \textbf{Sự kiện} &
+        \textbf{Chức năng} \\ \hline
+        m, M & BUTTON\_MODE & Chuyển chế độ. \\ \hline
+        p, P & BUTTON\_PUMP & Điều khiển bơm MANUAL. \\ \hline
+        + & BUTTON\_UP & Tăng ngưỡng. \\ \hline
+        - & BUTTON\_DOWN & Giảm ngưỡng. \\ \hline
+        Khác & Không có & Bỏ qua. \\ \hline
+    \end{tabular}
+\end{table}
+
+Sau khi xử lý ký tự, chương trình tiếp
+tục khởi động quá trình nhận byte tiếp
+theo. Các hàm callback không thực hiện
+thao tác chờ Mutex.
+
+Control Task xử lý các lệnh UART
+tương tự các sự kiện nút nhấn.
+
+
+\section*{Kết luận chương}
+
+Firmware được tổ chức thành năm tác vụ
+FreeRTOS, kết hợp FSM, Hysteresis và Mutex.
+
+Kiến trúc mô-đun giúp phân chia chức năng
+rõ ràng, thuận tiện cho việc kiểm thử,
+bảo trì và mở rộng hệ thống.

@@ -12,7 +12,7 @@
 
 void uart_comm_init(void);
 
-/* Gui thong so he thong qua USART2. */
+/* Gui thong so he thong qua USB CDC (Virtual COM Port). */
 void uart_comm_send_status(const system_data_t *data);
 
 #endif /* INC_UART_COMM_H_ */

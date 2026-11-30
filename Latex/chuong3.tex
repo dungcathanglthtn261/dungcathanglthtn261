@@ -1,0 +1,174 @@
+% CHƯƠNG 3: THIẾT KẾ PHẦN CỨNG
+\chuong{Thiết kế phần cứng}
+
+\section{SƠ ĐỒ KHỐI HỆ THỐNG}
+
+Hệ thống được thiết kế với vi điều khiển STM32F103C8T6 trên board Blue Pill làm trung tâm xử lý. Các khối đầu vào gồm cảm biến độ ẩm đất và bốn nút nhấn. Các khối đầu ra gồm màn hình LCD và module relay điều khiển máy bơm. Giao tiếp USART2 cho phép trao đổi dữ liệu với máy tính. Khối nguồn cung cấp điện áp phù hợp cho từng thành phần.
+
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.98\linewidth]
+        {hinh/sodo_khoi.png}
+    \caption{Sơ đồ khối hệ thống tưới cây thông minh}
+    \label{fig:hardware_block}
+\end{figure}
+
+
+Sơ đồ Hình~\ref{fig:hardware_block} biểu diễn luồng tín hiệu chức năng; các kết nối nguồn chi tiết được thể hiện trong sơ đồ nguyên lý.
+
+\section{LỰA CHỌN LINH KIỆN}
+
+Các linh kiện và đầu nối được lựa chọn theo sơ đồ nguyên lý trong dự án KiCad của nhóm. Bảng~\ref{tab:hardware_parts} trình bày các thành phần chính.
+
+\begin{table}[H]
+\centering
+\caption{Danh sách linh kiện và các khối chính}
+\label{tab:hardware_parts}
+\begin{tabular}{|p{4cm}|c|p{7cm}|}
+\hline
+\textbf{Linh kiện} & \textbf{SL} & \textbf{Chức năng} \\ \hline
+Blue Pill STM32F103C8T6 & 1 & Xử lý tín hiệu và điều khiển hệ thống. \\ \hline
+Cảm biến độ ẩm điện dung & 1 & Cung cấp tín hiệu tương tự cho ADC. \\ \hline
+LCD1602 & 1 & Hiển thị thông tin vận hành. \\ \hline
+Module relay 5 V & 1 & Đóng ngắt nguồn của máy bơm. \\ \hline
+Máy bơm DC & 1 & Cấp nước cho cây trồng. \\ \hline
+Nút nhấn & 4 & Thiết lập chế độ, ngưỡng và trạng thái bơm. \\ \hline
+Biến trở 10 k$\Omega$ & 1 & Điều chỉnh tương phản LCD. \\ \hline
+Điện trở 220 $\Omega$ & 1 & Hạn dòng đèn nền LCD. \\ \hline
+Tụ 100 nF & 6 & Lọc nguồn, lọc tín hiệu cảm biến và chống dội nút. \\ \hline
+Tụ 100 $\mu$F & 1 & Hỗ trợ ổn định nguồn 5 V. \\ \hline
+Diode 1N4007 & 1 & Hạn chế xung điện áp ngược từ động cơ DC. \\ \hline
+\end{tabular}
+\end{table}
+
+Board Blue Pill được lựa chọn vì có đủ tài nguyên ADC, GPIO, USART và bộ nhớ để triển khai chương trình FreeRTOS của đề tài. LCD1602 ở chế độ 4 bit giúp giảm số lượng chân GPIO cần sử dụng. Module relay cho phép điều khiển tải bơm qua tiếp điểm đóng ngắt. Cảm biến điện dung được lựa chọn để hạn chế sự ăn mòn điện cực so với loại đo điện trở.
+
+\section{THIẾT KẾ CÁC KHỐI CHỨC NĂNG}
+
+\subsection{Khối nguồn}
+
+Đầu nối J1 tiếp nhận nguồn 5 V cho mạch điều khiển. Board Blue Pill cung cấp đường nguồn 3,3 V cho cảm biến. Tụ C10 có điện dung 100 $\mu$F trên đường 5 V và tụ C11 có điện dung 100 nF trên đường 3,3 V được bố trí để hỗ trợ ổn định nguồn. Theo sơ đồ, LCD và module relay sử dụng nguồn 5 V, còn máy bơm có đầu nối nguồn riêng J2 (VPUMP), với GND chung của hệ thống.
+
+Điện áp và khả năng cấp dòng của nguồn bơm cần được lựa chọn theo thông số của máy bơm thực tế. Repository chưa xác định đầy đủ các thông số này.
+
+\subsection{Khối cảm biến độ ẩm đất}
+
+Cảm biến kết nối với mạch qua J4 gồm ba tín hiệu: 3,3 V, AOUT và GND. Tín hiệu SOIL\_ADC được đưa đến PA0, tương ứng kênh ADC1\_IN0. Tụ C1 có điện dung 100 nF được mắc từ đường tín hiệu đến GND để hỗ trợ giảm nhiễu. Phần mềm tiếp tục xử lý bằng phép lấy trung bình các mẫu ADC và chuyển đổi sang độ ẩm theo hai điểm hiệu chuẩn.
+
+\subsection{Khối xử lý trung tâm}
+
+Board Blue Pill được lắp qua hai hàng header cái 1x20, cho phép tháo lắp hoặc thay thế board mà không cần hàn trực tiếp vi điều khiển lên PCB. Tín hiệu analog từ cảm biến, tín hiệu số từ nút nhấn và dữ liệu UART được xử lý bởi STM32. Các đầu ra GPIO điều khiển relay và LCD. Việc nạp và gỡ lỗi chương trình sử dụng đầu SWD có sẵn trên Blue Pill.
+
+\subsection{Khối nút nhấn}
+
+Bốn nút MODE, UP, DOWN và PUMP được bố trí tương ứng SW1 đến SW4. Các chân PB5 đến PB8 được cấu hình đầu vào với điện trở kéo lên nội. Khi nhấn nút, tín hiệu chuyển về mức thấp. Mỗi nút có một tụ 100 nF (C2 đến C5) hỗ trợ chống dội, kết hợp với thuật toán chống dội bằng phần mềm.
+
+\subsection{Khối hiển thị LCD}
+
+LCD1602 được kết nối qua header 16 chân và hoạt động ở chế độ 4 bit. Sáu chân GPIO gồm RS, E và D4--D7 đảm nhiệm truyền lệnh và dữ liệu; chân RW nối GND. Biến trở RV1 có giá trị 10 k$\Omega$ dùng để điều chỉnh tương phản qua chân V0. Điện trở R1 có giá trị 220 $\Omega$ được bố trí trên đường cấp đèn nền.
+
+Do LCD được cấp 5 V trong khi STM32 sử dụng logic 3,3 V, khả năng tương thích mức logic cần được kiểm tra theo module LCD thực tế. Nếu không đáp ứng mức điện áp đầu vào theo yêu cầu, thiết kế cần bổ sung mạch chuyển mức thích hợp.
+
+\subsection{Khối điều khiển relay và máy bơm}
+
+Module relay được thiết kế gắn ngoài PCB. Đầu nối J7 cung cấp tín hiệu RELAY\_IN, nguồn 5 V và GND cho module. Chân PA4 của STM32 được sử dụng làm tín hiệu điều khiển kích mức thấp. Đầu nối J8 tương ứng với tiếp điểm COM/NO, còn J5 kết nối đến máy bơm. Diode D1 (1N4007) được bố trí song song ngược với tải DC trong sơ đồ nhằm hạn chế xung điện áp ngược khi ngắt dòng qua động cơ.
+
+Khả năng nhận tín hiệu logic 3,3 V của module relay 5 V và định mức tiếp điểm cần được xác nhận với linh kiện thực tế. Khi khởi tạo GPIO, firmware đặt PA4 ở mức cao để relay ở trạng thái không kích hoạt.
+
+\subsection{Khối giao tiếp UART}
+
+Đầu nối J3 đưa ra các tín hiệu TX, RX và GND của USART2 để giao tiếp với máy tính thông qua bộ chuyển đổi USB--UART. Tốc độ truyền được cấu hình là 115200 baud, khung dữ liệu 8N1. Giao tiếp này hỗ trợ theo dõi trạng thái hệ thống và nhận lệnh điều khiển. Bộ chuyển đổi cần tương thích mức logic 3,3 V của STM32.
+
+\section{BẢNG PHÂN BỐ CHÂN VI ĐIỀU KHIỂN}
+
+Bảng~\ref{tab:hardware_pinout} được lập từ sơ đồ nguyên lý KiCad, file \texttt{main.h} và cấu hình ngoại vi của firmware.
+
+\begin{table}[H]
+\centering
+\caption{Bảng phân bố chân STM32F103C8T6}
+\label{tab:hardware_pinout}
+\begin{tabular}{|c|l|p{7.5cm}|}
+\hline
+\textbf{Chân} & \textbf{Tín hiệu} & \textbf{Chức năng} \\ \hline
+PA0 & SOIL\_ADC & Đầu vào analog ADC1\_IN0. \\ \hline
+PA2 & UART\_TX & USART2 truyền dữ liệu. \\ \hline
+PA3 & UART\_RX & USART2 nhận dữ liệu. \\ \hline
+PA4 & RELAY\_IN & GPIO đầu ra, kích mức thấp. \\ \hline
+PB0 & LCD\_RS & Chọn thanh ghi lệnh hoặc dữ liệu. \\ \hline
+PB1 & LCD\_E & Tín hiệu Enable. \\ \hline
+PB10 & LCD\_D4 & Đường dữ liệu LCD D4. \\ \hline
+PB11 & LCD\_D5 & Đường dữ liệu LCD D5. \\ \hline
+PB12 & LCD\_D6 & Đường dữ liệu LCD D6. \\ \hline
+PB13 & LCD\_D7 & Đường dữ liệu LCD D7. \\ \hline
+PB5 & BTN\_MODE & Nút chọn chế độ, pull-up. \\ \hline
+PB6 & BTN\_UP & Nút tăng ngưỡng, pull-up. \\ \hline
+PB7 & BTN\_DOWN & Nút giảm ngưỡng, pull-up. \\ \hline
+PB8 & BTN\_PUMP & Nút điều khiển bơm, pull-up. \\ \hline
+PA13/PA14 & SWDIO/SWCLK & Nạp và gỡ lỗi qua header SWD. \\ \hline
+\end{tabular}
+\end{table}
+
+\section{SƠ ĐỒ NGUYÊN LÝ TRÊN KICAD}
+
+Sơ đồ nguyên lý của nhóm được xây dựng trong file \texttt{smart\_irrigation.kicad\_sch}. Hình~\ref{fig:hardware_schematic} thể hiện các khối nguồn, cảm biến, UART, nút nhấn, vi điều khiển, LCD và relay điều khiển máy bơm. Các tín hiệu được tổ chức bằng nhãn kết nối nhằm giảm số đường dây giao nhau trên sơ đồ.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{hinh/schematic_preview.png}
+    \caption{Sơ đồ nguyên lý hệ thống trên KiCad (nguồn: repository của nhóm)}
+    \label{fig:hardware_schematic}
+\end{figure}
+
+Theo README của nhóm, quá trình kiểm tra quy tắc điện ERC được ghi nhận không có lỗi. Kết quả ERC không thay thế cho việc kiểm tra điện áp, dòng điện, mức logic và hoạt động thực tế của mạch.
+
+\section{THIẾT KẾ MẠCH IN PCB}
+
+\subsection{Thông số thiết kế}
+
+Mạch in được thiết kế trong file \texttt{smart\_irrigation.kicad\_pcb}. Các thông số thiết kế theo README được trình bày dưới đây.
+
+\begin{table}[H]
+\centering
+\caption{Thông số thiết kế PCB}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Thông số} & \textbf{Giá trị} \\ \hline
+Kích thước mạch & 100 x 100 mm \\ \hline
+Số lớp đồng & 2 \\ \hline
+Bề rộng đường tín hiệu & 0,5 mm \\ \hline
+Bề rộng đường nguồn & 1,0 mm \\ \hline
+Khoảng cách thiết kế & 0,3 mm \\ \hline
+Khoảng cách hai hàng header Blue Pill & 15,24 mm \\ \hline
+Lỗ bắt vít & 4 lỗ M3 \\ \hline
+Vùng phủ đồng & GND mặt dưới \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Bố trí linh kiện và đi dây}
+
+Việc sử dụng hai lớp đồng hỗ trợ đi dây giữa các khối chức năng. Đường nguồn được thiết kế rộng hơn đường tín hiệu; mặt dưới được bố trí vùng phủ đồng GND. Hình~\ref{fig:hardware_pcb_top} và Hình~\ref{fig:hardware_pcb_bottom} là các ảnh thiết kế được lưu trong repository.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\linewidth]{hinh/pcb_top.png}
+    \caption{Thiết kế PCB mặt trên (nguồn: repository của nhóm)}
+    \label{fig:hardware_pcb_top}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\linewidth]{hinh/pcb_bottom_gnd.png}
+    \caption{Thiết kế PCB mặt dưới với vùng phủ đồng GND}
+    \label{fig:hardware_pcb_bottom}
+\end{figure}
+
+\subsection{Kiểm tra quy tắc thiết kế DRC}
+
+Theo file \texttt{smart\_irrigation\_drc\_violations.json} trong thư mục \texttt{hardware/routing}, kết quả kiểm tra ngày 06/11/2026 ghi nhận 0 lỗi và 4 cảnh báo thuộc loại \texttt{silk\_over\_copper}. Nội dung cảnh báo là phần chữ hoặc nét in silkscreen bị vùng mở solder mask cắt qua. Các cảnh báo này cần được xem xét khi hoàn thiện dữ liệu sản xuất PCB.
+
+\section{ĐÁNH GIÁ THIẾT KẾ PHẦN CỨNG}
+
+Thiết kế đã xác định các khối chức năng, phân bố chân vi điều khiển, sơ đồ nguyên lý và PCB hai lớp. Các đầu nối cho phép tách board xử lý, LCD, cảm biến và module relay, thuận tiện cho quá trình lắp ráp và bảo trì.
+
+Trước khi sản xuất, cần đối chiếu footprint Blue Pill với kích thước board thực tế, kiểm tra hướng đầu nối, mức logic của LCD và relay, khả năng cấp dòng cho tải bơm, đồng thời rà soát các cảnh báo DRC. Sau khi lắp ráp, cần hiệu chuẩn cảm biến và kiểm tra các chức năng vận hành. Các kết quả thiết kế KiCad trong chương này chưa được xem là bằng chứng hệ thống đã vận hành thành công trên phần cứng thực tế.

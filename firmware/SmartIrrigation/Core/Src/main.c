@@ -20,7 +20,6 @@
 #include "main.h"
 #include "cmsis_os.h"
 #include "adc.h"
-#include "usart.h"
 #include "gpio.h"
 #include "i2c.h"
 
@@ -95,8 +94,6 @@ int main(void)
   MX_GPIO_Init();
   g_app_diag.boot_stage = APP_BOOT_ADC;
   MX_ADC1_Init();
-  g_app_diag.boot_stage = APP_BOOT_UART;
-  MX_USART2_UART_Init();
   g_app_diag.boot_stage = APP_BOOT_I2C;
   MX_I2C2_Init();
   /* USER CODE BEGIN 2 */
@@ -164,8 +161,9 @@ void SystemClock_Config(void)
   {
     Error_Handler();
   }
-  PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_ADC;
+  PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_ADC|RCC_PERIPHCLK_USB;
   PeriphClkInit.AdcClockSelection = RCC_ADCPCLK2_DIV6;
+  PeriphClkInit.UsbClockSelection = RCC_USBCLKSOURCE_PLL_DIV1_5;
   if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
   {
     Error_Handler();

@@ -1,0 +1,307 @@
+
+% ==================================================
+% CHƯƠNG 6: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+% ==================================================
+
+\chuong{Kết luận và hướng phát triển}
+
+\section{KẾT QUẢ ĐẠT ĐƯỢC}
+
+Trong quá trình thực hiện bài tập lớn môn Lập trình
+hệ thống nhúng, nhóm đã nghiên cứu và thiết kế hệ
+thống tưới cây thông minh sử dụng vi điều khiển
+STM32F103C8T6 kết hợp với hệ điều hành thời gian
+thực FreeRTOS.
+
+Hệ thống hướng đến việc tự động giám sát độ ẩm đất,
+điều khiển máy bơm và cho phép người sử dụng thay
+đổi các thông số hoạt động thông qua nút nhấn
+hoặc giao tiếp UART.
+
+\subsection{Kết quả thiết kế phần cứng}
+
+Nhóm đã xây dựng sơ đồ nguyên lý và thiết kế PCB
+bằng phần mềm KiCad. Hệ thống bao gồm các khối
+chức năng chính:
+
+\begin{itemize}
+    \item Khối xử lý trung tâm STM32F103C8T6.
+    \item Khối cảm biến độ ẩm đất điện dung.
+    \item Khối điều khiển relay và máy bơm.
+    \item Khối hiển thị LCD1602.
+    \item Khối nút nhấn và giao tiếp UART.
+    \item Khối nguồn cấp cho hệ thống.
+\end{itemize}
+
+Theo kết quả kiểm tra của nhóm, sơ đồ nguyên lý
+không có lỗi ERC và thiết kế PCB không có lỗi
+DRC. Các cảnh báo còn lại trên lớp Silkscreen
+cần được xem xét trước khi gia công mạch.
+
+\subsection{Kết quả thiết kế phần mềm}
+
+Firmware được xây dựng bằng ngôn ngữ C,
+sử dụng thư viện STM32 HAL và FreeRTOS
+thông qua giao diện CMSIS-RTOS.
+
+Các kết quả chính bao gồm:
+
+\begin{itemize}
+    \item Xây dựng năm tác vụ FreeRTOS gồm Sensor,
+    Button, Control, Display và UART Task.
+
+    \item Sử dụng Mutex để bảo vệ dữ liệu dùng chung.
+
+    \item Triển khai máy trạng thái FSM gồm bốn
+    trạng thái IDLE, AUTO, MANUAL và ERROR.
+
+    \item Xây dựng thuật toán Hysteresis nhằm
+    hạn chế đóng ngắt relay liên tục.
+
+    \item Thực hiện lọc trung bình ADC và
+    chống dội nút nhấn bằng phần mềm.
+
+    \item Phát hiện dữ liệu cảm biến không hợp lệ
+    và tự động phục hồi trong chế độ AUTO.
+
+    \item Thực hiện truyền nhận UART bằng ngắt,
+    hỗ trợ giám sát và điều khiển từ máy tính.
+\end{itemize}
+
+Việc tổ chức chương trình theo mô-đun giúp
+phân chia rõ ràng chức năng của từng thành phần,
+thuận tiện cho quá trình kiểm thử, bảo trì
+và mở rộng hệ thống.
+
+
+\subsection{Kết quả mô phỏng và kiểm thử}
+
+Nhóm sử dụng Mokxi để mô phỏng trực quan
+nguyên lý hoạt động của hệ thống và Renode
+để kiểm thử chương trình firmware STM32.
+
+\begin{table}[H]
+    \centering
+    \caption{Tổng hợp kết quả thực hiện đề tài}
+    \label{tab:final_results}
+    \small
+    \begin{tabular}{|p{0.36\linewidth}|p{0.52\linewidth}|}
+        \hline
+        \textbf{Nội dung} &
+        \textbf{Kết quả} \\ \hline
+
+        Sơ đồ nguyên lý &
+        Không có lỗi ERC.
+        \\ \hline
+
+        Thiết kế PCB &
+        Không có lỗi DRC theo kết quả kiểm tra của nhóm.
+        \\ \hline
+
+        Firmware &
+        Hoàn thành năm tác vụ FreeRTOS
+        và các mô-đun chức năng.
+        \\ \hline
+
+        Mô phỏng Mokxi &
+        14/14 bước quan sát ở trạng thái
+        ổn định phù hợp với kết quả mong đợi.
+        \\ \hline
+
+        Renode phiên bản trước &
+        10/10 trường hợp đạt theo báo cáo của nhóm.
+        \\ \hline
+
+        Renode firmware cập nhật &
+        13/13 trường hợp đạt theo README.
+        \\ \hline
+
+        Thực nghiệm phần cứng &
+        Chưa có đầy đủ số liệu để xác nhận.
+        \\ \hline
+    \end{tabular}
+\end{table}
+
+Các kết quả mô phỏng cho thấy hệ thống đáp ứng
+những yêu cầu chức năng chính trong phạm vi
+các kịch bản đã xây dựng \cite{repository,
+renodereport,testreport}.
+
+Tuy nhiên, kết quả Mokxi và Renode cần được
+đánh giá riêng do hai môi trường sử dụng
+các phiên bản chương trình khác nhau.
+
+
+\section{KIẾN THỨC MÔN HỌC ĐƯỢC VẬN DỤNG}
+
+Thông qua quá trình thực hiện đề tài,
+nhóm đã vận dụng các kiến thức của môn
+Lập trình hệ thống nhúng vào một ứng dụng
+điều khiển cụ thể.
+
+\begin{table}[H]
+    \centering
+    \caption{Kiến thức môn học được vận dụng}
+    \label{tab:course_application}
+    \small
+    \begin{tabular}{|p{0.32\linewidth}|p{0.56\linewidth}|}
+        \hline
+        \textbf{Kiến thức} &
+        \textbf{Ứng dụng trong đề tài} \\ \hline
+
+        Lập trình C &
+        Sử dụng struct, enum, con trỏ và hàm.
+        \\ \hline
+
+        Cấu trúc chương trình &
+        Tổ chức mã nguồn theo mô-đun .c và .h.
+        \\ \hline
+
+        ARM Cortex-M &
+        Cấu hình clock, NVIC và SysTick.
+        \\ \hline
+
+        GPIO &
+        Đọc nút nhấn, điều khiển relay và LCD.
+        \\ \hline
+
+        ADC &
+        Thu thập và xử lý tín hiệu cảm biến.
+        \\ \hline
+
+        Ngắt và UART &
+        Truyền dữ liệu, tiếp nhận lệnh điều khiển.
+        \\ \hline
+
+        Máy trạng thái FSM &
+        Quản lý chế độ hoạt động của hệ thống.
+        \\ \hline
+
+        FreeRTOS &
+        Quản lý tác vụ, lập lịch,
+        độ ưu tiên và Mutex.
+        \\ \hline
+    \end{tabular}
+\end{table}
+
+Bên cạnh kiến thức chuyên môn, nhóm còn
+rèn luyện kỹ năng phân tích yêu cầu,
+thiết kế phần cứng, phát triển phần mềm,
+quản lý mã nguồn bằng GitHub và xây dựng
+các kịch bản kiểm thử hệ thống.
+
+
+\section{HẠN CHẾ CỦA ĐỀ TÀI}
+
+Mặc dù đã hoàn thành thiết kế và mô phỏng
+các chức năng chính, hệ thống vẫn còn
+một số hạn chế cần được cải thiện.
+
+\subsection{Hạn chế về phần cứng}
+
+\begin{itemize}
+    \item Chưa có đầy đủ kết quả kiểm thử
+    và đo đạc trên phần cứng thực tế.
+
+    \item Các thông số hiệu chuẩn ADC cần
+    được xác định lại trên cảm biến thực.
+
+    \item Chưa đánh giá đầy đủ ảnh hưởng
+    của nhiễu điện do relay và máy bơm.
+
+    \item Chưa có cảm biến mực nước hoặc
+    cảm biến lưu lượng để giám sát
+    hoạt động cấp nước.
+\end{itemize}
+
+\subsection{Hạn chế về phần mềm}
+
+\begin{itemize}
+    \item Chu kỳ thực tế của các tác vụ
+    sử dụng osDelay() còn phụ thuộc
+    vào thời gian thực thi.
+
+    \item ADC sử dụng phương pháp Polling,
+    chưa sử dụng DMA.
+
+    \item Bộ đếm sự kiện chưa lưu được
+    thứ tự giữa các loại sự kiện khác nhau.
+
+    \item Chưa có cơ chế giới hạn thời gian
+    hoạt động liên tục của máy bơm.
+
+    \item Ngưỡng độ ẩm chưa được lưu lại
+    khi hệ thống mất nguồn.
+
+    \item Chưa đo đầy đủ tải CPU, mức sử dụng
+    stack và thời gian đáp ứng lớn nhất.
+\end{itemize}
+
+\subsection{Hạn chế về mô phỏng}
+
+Mô hình Mokxi chưa sử dụng FreeRTOS và
+chưa đồng nhất hoàn toàn với firmware STM32.
+
+Một số ngoại vi trên Renode được đơn giản hóa,
+chưa phản ánh đầy đủ các đặc tính vật lý,
+nhiễu và sai số của phần cứng thực tế.
+
+Các kịch bản kiểm thử cũng chưa bao phủ
+toàn bộ điều kiện biên và các tình huống
+lỗi có thể xảy ra.
+
+
+\section{HƯỚNG PHÁT TRIỂN}
+
+Trong tương lai, hệ thống có thể được
+hoàn thiện theo các hướng sau:
+
+\begin{itemize}
+    \item \textbf{Hoàn thiện phần cứng:}
+    Gia công PCB, hiệu chuẩn cảm biến và
+    kiểm thử độ ổn định của hệ thống
+    trong điều kiện thực tế.
+
+    \item \textbf{Nâng cao khả năng bảo vệ:}
+    Bổ sung cảm biến mực nước, cảm biến
+    lưu lượng, Watchdog Timer và giới hạn
+    thời gian hoạt động của máy bơm.
+
+    \item \textbf{Tối ưu FreeRTOS:}
+    Sử dụng vTaskDelayUntil() cho tác vụ
+    định kỳ, Message Queue để quản lý
+    sự kiện và ADC kết hợp DMA.
+
+    \item \textbf{Mở rộng khả năng lưu trữ:}
+    Lưu ngưỡng độ ẩm vào bộ nhớ không
+    mất dữ liệu để duy trì cấu hình
+    sau khi khởi động lại.
+
+    \item \textbf{Giám sát từ xa:}
+    Tích hợp module truyền thông không dây
+    để theo dõi độ ẩm, trạng thái máy bơm
+    và điều khiển hệ thống từ xa.
+
+    \item \textbf{Mở rộng ứng dụng:}
+    Phát triển hệ thống tưới nhiều khu vực,
+    với ngưỡng độ ẩm được thiết lập riêng
+    cho từng loại cây trồng.
+\end{itemize}
+
+\section*{Kết luận chung}
+
+Đề tài Hệ thống tưới cây thông minh sử dụng
+STM32 và FreeRTOS là một ứng dụng tổng hợp
+kiến thức về thiết kế phần cứng, lập trình
+vi điều khiển và hệ điều hành thời gian thực.
+
+Thông qua quá trình thực hiện, nhóm đã xây dựng
+được kiến trúc hệ thống, thiết kế sơ đồ nguyên lý
+và PCB, phát triển firmware và thực hiện các
+kịch bản mô phỏng nhằm đánh giá chức năng.
+
+Kết quả đạt được thể hiện khả năng vận dụng
+kiến thức môn học vào một bài toán điều khiển
+có tính ứng dụng, đồng thời tạo cơ sở để tiếp
+tục hoàn thiện và phát triển hệ thống
+trong tương lai.

@@ -1,0 +1,536 @@
+\documentclass[aspectratio=43]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+
+% Giao dien Madrid giong mau (khung tieu de bo goc co do bong + footer 3 phan)
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% Bo thanh dieu huong nho o goc duoi ben phai neu muon gon hon, hoac giu nguyen giong anh mau
+% \setbeamertemplate{navigation symbols}{}
+
+\graphicspath{{hinh/}}
+
+% Thong tin trang bia
+\title[Hệ thống tưới cây thông minh]{Hệ thống tưới cây thông minh\\sử dụng STM32 và FreeRTOS}
+\subtitle{Bài tập lớn môn Lập trình hệ thống nhúng (L01 -- Nhóm 5)}
+\author[Nhóm 5 -- LTHTN]{
+    Trịnh Đức Thắng (2313195) \and
+    Trịnh Hoàng Dũng (2310575) \and
+    Nguyễn Thanh Ca (2310321)
+}
+\institute[HCMUT]{
+    Khoa Điện -- Điện tử \\
+    Trường Đại học Bách khoa -- ĐHQG TP.HCM \\
+    \vspace{0.2cm}
+    \small GVHD: Trần Phương Thảo
+}
+\date{30/11/2026}
+
+% Tu dong hien thi trang muc luc dau moi phan (co the bat neu can)
+% \AtBeginSection[]
+% {
+%   \begin{frame}{Nội dung}
+%     \tableofcontents[currentsection]
+%   \end{frame}
+% }
+
+\begin{document}
+
+% ==================================================
+% SLIDE 1: TRANG BIA (Nguoi 1 - Trinh Duc Thang)
+% ==================================================
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% ==================================================
+% SLIDE 2: NOI DUNG TRINH BAY (Nguoi 1)
+% ==================================================
+\begin{frame}{Nội dung trình bày}
+    \begin{block}{Phân công 3 phần chính}
+        \begin{enumerate}
+            \item \textbf{Phần 1 -- Tổng quan \& Thiết kế phần cứng} \hfill \textit{(Trịnh Đức Thắng)}
+            \begin{itemize}
+                \item Đặt vấn đề, mục tiêu, yêu cầu chức năng
+                \item Sơ đồ khối, linh kiện, sơ đồ nguyên lý và PCB trên KiCad
+            \end{itemize}
+            \vspace{0.2cm}
+            \item \textbf{Phần 2 -- Thiết kế phần mềm \& FreeRTOS} \hfill \textit{(Trịnh Hoàng Dũng)}
+            \begin{itemize}
+                \item Kiến trúc phân lớp, máy trạng thái FSM và thuật toán Hysteresis
+                \item 5 tác vụ FreeRTOS, Mutex, Driver và giao tiếp UART
+            \end{itemize}
+            \vspace{0.2cm}
+            \item \textbf{Phần 3 -- Mô phỏng, Kiểm thử \& Kết luận} \hfill \textit{(Nguyễn Thanh Ca)}
+            \begin{itemize}
+                \item Kết quả mô phỏng trên Mokxi, Renode và Hercules
+                \item Đánh giá tài nguyên, hạn chế và hướng phát triển
+            \end{itemize}
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+% ==================================================
+% PHAN 1: TONG QUAN & THIET KE PHAN CUNG (Nguoi 1)
+% ==================================================
+\section{Tổng quan \& Thiết kế phần cứng}
+
+% SLIDE 3
+\begin{frame}{Đặt vấn đề \& Mục tiêu đề tài}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Đặt vấn đề}
+                \begin{itemize}
+                    \item Tưới cây thủ công phụ thuộc cảm tính, tốn công theo dõi.
+                    \item Dễ gây thiếu nước hoặc úng nước, lãng phí tài nguyên.
+                    \item Cần giải pháp nhúng tự động giám sát và điều khiển ổn định.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Mục tiêu đề tài}
+                \begin{itemize}
+                    \item Trung tâm xử lý: \textbf{STM32F103C8T6} (Blue Pill).
+                    \item Tổ chức đa tác vụ bằng \textbf{FreeRTOS} và bảo vệ dữ liệu bằng \textbf{Mutex}.
+                    \item Điều khiển theo \textbf{FSM} và thuật toán \textbf{Hysteresis}.
+                    \item Thiết kế hoàn chỉnh từ phần cứng KiCad đến mô phỏng kiểm thử.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 4
+\begin{frame}{Yêu cầu chức năng \& Phạm vi thực hiện}
+    \begin{block}{Các chức năng chính của hệ thống}
+        \begin{itemize}
+            \item \textbf{Đo độ ẩm đất:} Đọc tín hiệu ADC từ cảm biến điện dung, quy đổi $0\text{--}100\%$.
+            \item \textbf{Hai chế độ vận hành:}
+            \begin{itemize}
+                \item \textbf{AUTO:} Tự động bật/tắt bơm theo ngưỡng cài đặt ($10\text{--}90\%$, bước $5\%$).
+                \item \textbf{MANUAL:} Người dùng bật/tắt bơm trực tiếp bằng nút nhấn hoặc lệnh UART.
+            \end{itemize}
+            \item \textbf{Hiển thị \& Giao tiếp:} LCD1602 hiển thị thông số; UART 115200 baud gửi trạng thái và nhận lệnh (\texttt{m}, \texttt{p}, \texttt{+}, \texttt{-}).
+            \item \textbf{An toàn hệ thống:} Phát hiện dữ liệu cảm biến bất thường (\textbf{ERROR}), tự tắt bơm và tự phục hồi khi hợp lệ trở lại.
+        \end{itemize}
+    \end{block}
+    \begin{exampleblock}{Phạm vi thực hiện}
+        Thiết kế schematic/PCB trên KiCad, lập trình firmware C (STM32 HAL + FreeRTOS), kiểm thử trên Mokxi và Renode.
+    \end{exampleblock}
+\end{frame}
+
+% SLIDE 5
+\begin{frame}{Sơ đồ khối \& Lựa chọn linh kiện}
+    \begin{columns}[c]
+        \begin{column}{0.52\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{sodo_khoi.png}
+            \par\vspace{0.1cm}
+            {\scriptsize Sơ đồ khối hệ thống tưới cây thông minh}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{table}
+                \centering
+                \scriptsize
+                \begin{tabular}{@{}ll@{}}
+                    \toprule
+                    \textbf{Thành phần} & \textbf{Vai trò chính} \\
+                    \midrule
+                    STM32F103C8T6 & Vi điều khiển trung tâm \\
+                    Cảm biến điện dung & Đo độ ẩm (chống ăn mòn) \\
+                    LCD1602 & Hiển thị độ ẩm, mode, bơm \\
+                    4 nút nhấn & MODE, UP, DOWN, PUMP \\
+                    Module Relay 5V & Đóng/ngắt máy bơm DC \\
+                    Diode 1N4007 & Chống xung ngược tải bơm \\
+                    Tụ lọc 100nF/100$\mu$F & Ổn định nguồn \& chống nhiễu \\
+                    \bottomrule
+                \end{tabular}
+            \end{table}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 6
+\begin{frame}{Sơ đồ nguyên lý \& Phân bố chân STM32}
+    \begin{columns}[c]
+        \begin{column}{0.55\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{schematic_preview.png}
+            \par\vspace{0.1cm}
+            {\scriptsize Sơ đồ nguyên lý trên KiCad (ERC: 0 lỗi)}
+        \end{column}
+        \begin{column}{0.43\textwidth}
+            \begin{table}
+                \centering
+                \scriptsize
+                \begin{tabular}{@{}ll@{}}
+                    \toprule
+                    \textbf{Chân} & \textbf{Chức năng} \\
+                    \midrule
+                    PA0 & \texttt{SOIL\_ADC} (ADC1\_IN0) \\
+                    PA2 / PA3 & \texttt{USART2 TX / RX} \\
+                    PA4 & \texttt{RELAY\_IN} (điều khiển bơm) \\
+                    PB0, PB1 & \texttt{LCD\_RS}, \texttt{LCD\_E} \\
+                    PB10--PB13 & \texttt{LCD\_D4--D7} (4-bit) \\
+                    PB5--PB8 & 4 nút nhấn (Pull-up nội) \\
+                    PA13/PA14 & \texttt{SWDIO/SWCLK} (nạp/debug) \\
+                    \bottomrule
+                \end{tabular}
+            \end{table}
+            \vspace{0.1cm}
+            {\scriptsize \textit{Lưu ý:} Phiên bản phần cứng mới dùng LCD I\textsuperscript{2}C trên PB10/PB11.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 7
+\begin{frame}{Thiết kế mạch in PCB 2 lớp}
+    \begin{columns}[c]
+        \begin{column}{0.34\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{pcb_top.png}
+            \par\scriptsize Mặt trên (Top Layer)
+        \end{column}
+        \begin{column}{0.34\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{pcb_bottom_gnd.png}
+            \par\scriptsize Mặt dưới (Phủ đồng GND)
+        \end{column}
+        \begin{column}{0.30\textwidth}
+            \begin{block}{\small Thông số PCB}
+                \scriptsize
+                \begin{itemize}
+                    \item Kích thước: $100 \times 100$ mm, 2 lớp.
+                    \item Dây tín hiệu: $0{,}5$ mm.
+                    \item Dây nguồn: $1{,}0$ mm.
+                    \item Khoảng cách: $0{,}3$ mm.
+                    \item 4 lỗ bắt vít M3.
+                    \item \textbf{DRC: 0 lỗi} (chỉ 4 cảnh báo \texttt{silk\_over\_copper}).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==================================================
+% PHAN 2: THIET KE PHAN MEM & FREERTOS (Nguoi 2)
+% ==================================================
+\section{Thiết kế phần mềm \& FreeRTOS}
+
+% SLIDE 8
+\begin{frame}{Kiến trúc phần mềm phân lớp}
+    \begin{columns}[c]
+        \begin{column}{0.54\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{System_architecture.png}
+            \par\vspace{0.1cm}
+            {\scriptsize Kiến trúc phần mềm theo mô-đun}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \begin{block}{Cấu trúc phân lớp}
+                \begin{itemize}
+                    \item \textbf{Hardware / HAL:} STM32 HAL (ADC, GPIO, USART2, SysTick).
+                    \item \textbf{Drivers:} \texttt{soil\_sensor}, \texttt{button}, \texttt{relay\_pump}, \texttt{lcd16x02}.
+                    \item \textbf{Middleware:} FreeRTOS (CMSIS-RTOS, 5 task + Mutex).
+                    \item \textbf{Application:} \texttt{Task\_Control} (FSM, Hysteresis, bộ đếm sự kiện).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 9
+\begin{frame}{Máy trạng thái hữu hạn (FSM)}
+    \begin{block}{4 trạng thái vận hành của hệ thống}
+        \begin{itemize}
+            \item \textbf{IDLE:} Trạng thái khởi tạo, chờ mẫu đo độ ẩm hợp lệ đầu tiên; bơm luôn \textbf{OFF}.
+            \item \textbf{AUTO:} Tự động điều khiển bơm theo thuật toán Hysteresis dựa trên độ ẩm đo được và ngưỡng cài đặt.
+            \item \textbf{MANUAL:} Người dùng bật/tắt bơm trực tiếp qua nút \texttt{PUMP} hoặc lệnh \texttt{p}; không phụ thuộc cảm biến.
+            \item \textbf{ERROR:} Kích hoạt khi cảm biến lỗi ở chế độ AUTO $\rightarrow$ lập tức \textbf{tắt bơm}, tự phục hồi về AUTO khi cảm biến hợp lệ lại.
+        \end{itemize}
+    \end{block}
+    \begin{alertblock}{Nguyên tắc an toàn chuyển trạng thái}
+        Mọi thao tác chuyển đổi chế độ (AUTO $\leftrightarrow$ MANUAL) đều \textbf{tắt máy bơm} trước khi sang chế độ mới.
+    \end{alertblock}
+\end{frame}
+
+% SLIDE 10
+\begin{frame}{Xử lý cảm biến \& Thuật toán Hysteresis}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Lọc \& Chuẩn hóa ADC}
+                \begin{itemize}
+                    \item Đọc trung bình \textbf{8 mẫu} ADC1\_IN0 để giảm nhiễu.
+                    \item Quy đổi tuyến tính sang độ ẩm $0\text{--}100\%$ dựa trên 2 mốc hiệu chuẩn (\texttt{DRY}/\texttt{WET}).
+                    \item Phát hiện giá trị ngoài ngưỡng hợp lệ để báo trạng thái \textbf{ERROR}.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Thuật toán Hysteresis ($\pm 5\%$)}
+                \begin{itemize}
+                    \item \textbf{Bật bơm} khi:
+                    $$\text{Độ ẩm} < \text{Ngưỡng} - 5\%$$
+                    \item \textbf{Tắt bơm} khi:
+                    $$\text{Độ ẩm} \ge \text{Ngưỡng} + 5\%$$
+                    \item \textbf{Vùng trễ $10\%$:} Giữ nguyên trạng thái bơm, tránh đóng/ngắt relay liên tục khi độ ẩm dao động quanh ngưỡng.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 11
+\begin{frame}{Thiết kế 5 tác vụ FreeRTOS}
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{@{}lccc@{}}
+            \toprule
+            \textbf{Tác vụ (Task)} & \textbf{osDelay (ms)} & \textbf{Mức ưu tiên} & \textbf{Stack (word)} \\
+            \midrule
+            \texttt{Button Task} & 20 & Normal & 128 \\
+            \texttt{Sensor Task} & 1000 & Normal & 128 \\
+            \texttt{Control Task} & 100 & \textbf{Above Normal} & 128 \\
+            \texttt{Display Task} & 200 & Below Normal & 384 \\
+            \texttt{UART Task} & 1000 & Below Normal & 384 \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+    \vspace{0.2cm}
+    \begin{itemize}
+        \item Bộ lập lịch \textbf{Preemptive}, tần số tick $1000\text{ Hz}$.
+        \item \texttt{Control Task} có ưu tiên cao nhất để đảm bảo quyết định đóng/ngắt bơm kịp thời.
+        \item \texttt{Button Task} chu kỳ ngắn ($20\text{ ms}$) để phản hồi nút nhấn nhanh và chống dội.
+        \item \texttt{Display} và \texttt{UART} ưu tiên thấp hơn vì chỉ phục vụ hiển thị/giám sát.
+    \end{itemize}
+\end{frame}
+
+% SLIDE 12
+\begin{frame}{Đồng bộ dữ liệu \& Xử lý sự kiện}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Đồng bộ bằng Mutex}
+                \begin{itemize}
+                    \item Cấu trúc dữ liệu dùng chung chứa: độ ẩm, ngưỡng, chế độ, trạng thái bơm, cờ \texttt{sensor\_valid}.
+                    \item Các tác vụ phải khóa \textbf{Mutex} trước khi đọc/ghi dữ liệu dùng chung.
+                    \item Tránh xung đột đọc/ghi (\textit{race condition}) giữa các task.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Cơ chế bộ đếm sự kiện}
+                \begin{itemize}
+                    \item \texttt{Button Task} và ngắt \texttt{UART RX} không trực tiếp đổi trạng thái bơm.
+                    \item Thay vào đó, tăng bộ đếm sự kiện (\texttt{mode}, \texttt{up}, \texttt{down}, \texttt{pump}).
+                    \item \texttt{Control Task} đọc và tiêu thụ sự kiện để cập nhật FSM đồng nhất.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 13
+\begin{frame}{Thiết kế các Driver ngoại vi}
+    \begin{block}{Mô-đun hóa phần cứng theo từng driver độc lập}
+        \begin{itemize}
+            \item \textbf{Driver cảm biến (\texttt{soil\_sensor}):} Đọc ADC polling 8 lần, tính trung bình, kiểm tra biên hợp lệ và ánh xạ $0\text{--}100\%$.
+            \item \textbf{Driver nút nhấn (\texttt{button}):} Đọc trạng thái GPIO PB5--PB8 (active-low), lọc chống dội phần mềm theo chu kỳ $20\text{ ms}$ và phát hiện sườn nhấn.
+            \item \textbf{Driver relay (\texttt{relay\_pump}):} Điều khiển chân PA4, cung cấp hàm bật/tắt bơm an toàn và khởi tạo ở trạng thái tắt khi cấp nguồn.
+            \item \textbf{Driver LCD1602 (\texttt{lcd16x02}):} Giao tiếp 4-bit (hoặc I\textsuperscript{2}C PCF8574 ở bản cập nhật phần cứng), hiển thị 2 dòng: độ ẩm/ngưỡng và chế độ/trạng thái bơm.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% SLIDE 14
+\begin{frame}{Giao tiếp UART \& Xử lý lệnh từ PC}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Truyền trạng thái định kỳ}
+                \begin{itemize}
+                    \item Cấu hình USART2: \textbf{115200 baud, 8N1}.
+                    \item \texttt{UART Task} gửi chuỗi trạng thái mỗi $1000\text{ ms}$:
+                \end{itemize}
+                \vspace{0.1cm}
+                \centering
+                \scriptsize\texttt{SOIL: 45\% | SET: 60\% | MODE: AUTO | PUMP: ON}
+            \end{block}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \begin{block}{Nhận lệnh bằng ngắt RX}
+                \begin{itemize}
+                    \item \texttt{m}: Chuyển chế độ AUTO $\leftrightarrow$ MANUAL.
+                    \item \texttt{p}: Bật/tắt bơm (chế độ MANUAL).
+                    \item \texttt{+}: Tăng ngưỡng $+5\%$.
+                    \item \texttt{-}: Giảm ngưỡng $-5\%$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \begin{exampleblock}{Ưu điểm}
+        Dùng ngắt nhận từng byte giúp không bỏ lỡ lệnh từ PC và không làm nghẽn CPU.
+    \end{exampleblock}
+\end{frame}
+
+% ==================================================
+% PHAN 3: MO PHONG, KIEM THU & KET LUAN (Nguoi 3)
+% ==================================================
+\section{Mô phỏng, Kiểm thử \& Kết luận}
+
+% SLIDE 15
+\begin{frame}{Mục tiêu \& Phương pháp kiểm thử}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{1. Mô phỏng trên Mokxi}
+                \begin{itemize}
+                    \item Mô phỏng trực quan mạch điện, cảm biến, LCD, relay và máy bơm trên trình duyệt.
+                    \item Xác minh nguyên lý hoạt động của 3 kịch bản: AUTO, MANUAL và chỉnh ngưỡng.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{2. Mô phỏng trên Renode}
+                \begin{itemize}
+                    \item Chạy trực tiếp file ELF biên dịch từ firmware STM32 + FreeRTOS.
+                    \item Kiểm thử chính xác FSM, Hysteresis, phát hiện lỗi cảm biến và giao tiếp UART qua Hercules.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 16
+\begin{frame}{Kết quả mô phỏng trên Mokxi}
+    \begin{columns}[c]
+        \begin{column}{0.56\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{mokxi_kb14.png}
+            \par\vspace{0.1cm}
+            {\scriptsize Minh họa mô phỏng hệ thống trên Mokxi}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Kết quả kiểm thử}
+                \begin{itemize}
+                    \item Thực hiện 3 kịch bản chính: tưới tự động, điều khiển thủ công và thay đổi ngưỡng.
+                    \item \textbf{14/14 bước quan sát} ở trạng thái ổn định khớp với kết quả mong đợi.
+                    \item LCD và Serial Monitor phản ánh đúng trạng thái bơm.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 17
+\begin{frame}{Kết quả kiểm thử Firmware trên Renode \& Hercules}
+    \begin{columns}[c]
+        \begin{column}{0.56\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{hercules_p_on.png}
+            \par\vspace{0.1cm}
+            {\scriptsize Kiểm thử giao tiếp UART và lệnh điều khiển qua Hercules}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Kết quả kiểm thử Renode}
+                \begin{itemize}
+                    \item Firmware cũ: \textbf{10/10} kịch bản đạt.
+                    \item Firmware cập nhật: \textbf{13/13} kịch bản đạt.
+                    \item Xác nhận đúng vùng trễ Hysteresis ($\pm 5\%$), trạng thái \texttt{ERROR} tự phục hồi và các lệnh UART (\texttt{m}, \texttt{p}, \texttt{+}, \texttt{-}).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 18
+\begin{frame}{Đánh giá tài nguyên Firmware \& So sánh mô phỏng}
+    \begin{columns}[T]
+        \begin{column}{0.46\textwidth}
+            \begin{block}{Tài nguyên bộ nhớ (commit \texttt{2958e75})}
+                \scriptsize
+                \begin{table}
+                    \centering
+                    \begin{tabular}{@{}lccc@{}}
+                        \toprule
+                        \textbf{Bộ nhớ} & \textbf{Đã dùng} & \textbf{Tổng} & \textbf{Tỷ lệ} \\
+                        \midrule
+                        Flash & 22.028 B & 64 KB & 33,61\% \\
+                        RAM & 11.816 B & 20 KB & 57,70\% \\
+                        \bottomrule
+                    \end{tabular}
+                \end{table}
+                \vspace{0.1cm}
+                Nằm trong giới hạn an toàn của STM32F103C8T6.
+            \end{block}
+        \end{column}
+        \begin{column}{0.50\textwidth}
+            \begin{block}{So sánh Mokxi và Renode}
+                \scriptsize
+                \begin{table}
+                    \centering
+                    \begin{tabular}{@{}lll@{}}
+                        \toprule
+                        \textbf{Tiêu chí} & \textbf{Mokxi} & \textbf{Renode} \\
+                        \midrule
+                        Đối tượng & Mạch \& nguyên lý & Firmware STM32 \\
+                        FreeRTOS & Không & Có (đầy đủ) \\
+                        Trực quan & Cao (LCD, bơm) & Terminal UART \\
+                        Độ sát thực & Trung bình & Cao về logic C \\
+                        \bottomrule
+                    \end{tabular}
+                \end{table}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 19
+\begin{frame}{Tổng hợp kết quả \& Hạn chế của đề tài}
+    \begin{columns}[T]
+        \begin{column}{0.50\textwidth}
+            \begin{block}{Kết quả đạt được}
+                \scriptsize
+                \begin{itemize}
+                    \item \textbf{Phần cứng:} Schematic 0 lỗi ERC, PCB 2 lớp 0 lỗi DRC.
+                    \item \textbf{Phần mềm:} Hoàn thiện 5 task FreeRTOS, Mutex, FSM, Hysteresis, UART ngắt.
+                    \item \textbf{Kiểm thử:} Mokxi 14/14 bước đạt; Renode 13/13 kịch bản đạt.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{alertblock}{Hạn chế hiện tại}
+                \scriptsize
+                \begin{itemize}
+                    \item Chưa có đầy đủ số liệu đo đạc trên mạch thật.
+                    \item ADC dùng Polling (chưa DMA); dùng \texttt{osDelay()} thay vì \texttt{vTaskDelayUntil()}.
+                    \item Chưa lưu ngưỡng vào Flash/EEPROM; chưa có cảm biến mực nước và giới hạn thời gian bơm.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 20
+\begin{frame}{Hướng phát triển \& Kết luận}
+    \begin{block}{Hướng phát triển trong tương lai}
+        \begin{itemize}
+            \item \textbf{Phần cứng:} Gia công PCB, hiệu chuẩn cảm biến thực tế, bổ sung cảm biến mực nước/lưu lượng.
+            \item \textbf{Phần mềm:} Dùng \texttt{vTaskDelayUntil()}, ADC + DMA, Message Queue, Watchdog Timer và lưu ngưỡng vào bộ nhớ không mất dữ liệu.
+            \item \textbf{Mở rộng:} Tích hợp Wi-Fi/IoT giám sát từ xa và tưới nhiều khu vực cây trồng.
+        \end{itemize}
+    \end{block}
+    \vspace{0.3cm}
+    \centering
+    \textbf{\Large Cảm ơn Thầy/Cô và các bạn đã lắng nghe!} \\
+    \vspace{0.15cm}
+    \small Nhóm 5 -- L01 -- Lập trình hệ thống nhúng
+\end{frame}
+
+\end{document}

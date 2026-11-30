@@ -1,0 +1,1138 @@
+
+\RequirePackage{fix-cm}
+\documentclass[oneside]{report}
+\usepackage{baocao}
+
+% THÔNG TIN TRANG BÌA
+\tenbaocao{Bài tập lớn}
+\monhoc{Lập trình hệ thống nhúng}
+\detai{Hệ thống tưới cây thông minh sử dụng STM32 và FreeRTOS}
+\khoa{Khoa Điện - Điện tử}
+\bomon{}
+\gvhd{Trần Phương Thảo}
+\nhomlop{Nhóm 5 - L01 - LTHTN}
+\tacgia{Nhóm 5 - L01 - LTHTN}
+
+\thongtinsv{
+    Trịnh Đức Thắng & 2313195 \\ \hline
+    Trịnh Hoàng Dũng & 2310575 \\ \hline
+    Nguyễn Thanh Ca & 2310321 \\ \hline
+}
+
+\begin{document}
+
+\taobiatruoc
+
+\phantruoc
+\tableofcontents
+\listoffigures
+\listoftables
+
+\phanchinh
+
+% ==================================================
+% CHƯƠNG 1: TỔNG QUAN ĐỀ TÀI
+% ==================================================
+
+\chuong{Tổng quan đề tài}
+
+\section{ĐẶT VẤN ĐỀ}
+
+Trong lĩnh vực nông nghiệp và chăm sóc cây trồng, nước
+là một trong những yếu tố quan trọng ảnh hưởng trực tiếp
+đến quá trình sinh trưởng và phát triển của cây. Việc
+cung cấp nước không phù hợp có thể dẫn đến tình trạng
+thiếu nước hoặc dư thừa nước, làm ảnh hưởng đến chất
+lượng cây trồng và gây lãng phí tài nguyên.
+
+Phương pháp tưới cây truyền thống chủ yếu dựa vào kinh
+nghiệm và sự quan sát của người sử dụng. Phương pháp
+này đòi hỏi con người phải thường xuyên theo dõi tình
+trạng đất và thực hiện việc tưới nước thủ công. Do đó,
+việc ứng dụng các hệ thống nhúng vào quá trình giám sát
+và điều khiển tưới cây là một giải pháp có tính thực
+tiễn cao.
+
+Với sự phát triển của vi điều khiển và các hệ điều hành
+thời gian thực, việc xây dựng một hệ thống có khả năng
+thu thập dữ liệu cảm biến, xử lý thông tin và điều khiển
+thiết bị chấp hành một cách tự động trở nên thuận tiện
+hơn.
+
+Xuất phát từ những vấn đề trên, nhóm thực hiện đề tài
+\textbf{Hệ thống tưới cây thông minh sử dụng STM32 và
+FreeRTOS}. Hệ thống sử dụng vi điều khiển STM32F103C8T6
+để thu thập dữ liệu từ cảm biến độ ẩm đất, xử lý dữ liệu
+và điều khiển máy bơm nước dựa trên ngưỡng độ ẩm được
+thiết lập bởi người sử dụng.
+
+Bên cạnh chức năng tưới tự động, hệ thống còn hỗ trợ
+chế độ điều khiển thủ công, hiển thị thông tin trên
+màn hình LCD và giao tiếp với máy tính thông qua UART.
+Hệ điều hành FreeRTOS được sử dụng nhằm tổ chức chương
+trình thành các tác vụ độc lập, nâng cao tính mô-đun
+và khả năng quản lý hoạt động của hệ thống.
+
+
+\section{MỤC TIÊU ĐỀ TÀI}
+
+\subsection{Mục tiêu tổng quát}
+
+Thiết kế và xây dựng hệ thống tưới cây thông minh có
+khả năng giám sát độ ẩm đất, tự động điều khiển máy bơm
+và cho phép người sử dụng thay đổi các thông số hoạt
+động của hệ thống.
+
+Thông qua đề tài, nhóm hướng đến việc vận dụng các
+kiến thức đã học trong môn Lập trình hệ thống nhúng
+vào quá trình thiết kế phần cứng, xây dựng phần mềm
+và kiểm thử một hệ thống nhúng hoàn chỉnh.
+
+\subsection{Mục tiêu cụ thể}
+
+\begin{itemize}
+    \item Sử dụng vi điều khiển STM32F103C8T6 làm
+    bộ xử lý trung tâm của hệ thống.
+
+    \item Thu thập tín hiệu từ cảm biến độ ẩm đất
+    thông qua bộ chuyển đổi tương tự sang số (ADC).
+
+    \item Xây dựng thuật toán chuyển đổi giá trị ADC
+    thành giá trị độ ẩm trong khoảng từ 0 đến 100\%.
+
+    \item Xây dựng hai chế độ vận hành chính:
+    chế độ tự động (AUTO) và chế độ thủ công (MANUAL).
+
+    \item Áp dụng mô hình máy trạng thái hữu hạn
+    (Finite State Machine -- FSM) để quản lý các
+    trạng thái hoạt động của hệ thống.
+
+    \item Sử dụng thuật toán Hysteresis nhằm hạn chế
+    hiện tượng đóng ngắt relay liên tục khi độ ẩm
+    dao động quanh ngưỡng cài đặt.
+
+    \item Sử dụng FreeRTOS để tổ chức chương trình
+    thành các tác vụ đọc cảm biến, xử lý nút nhấn,
+    điều khiển, hiển thị và giao tiếp UART.
+
+    \item Sử dụng Mutex để bảo vệ dữ liệu dùng chung
+    giữa các tác vụ.
+
+    \item Hiển thị các thông số hoạt động trên màn
+    hình LCD 16x2 và hỗ trợ giao tiếp với máy tính.
+
+    \item Thiết kế sơ đồ nguyên lý và mạch in PCB
+    bằng phần mềm KiCad.
+
+    \item Mô phỏng và kiểm thử hoạt động của hệ thống
+    bằng các công cụ Mokxi và Renode.
+\end{itemize}
+
+
+\section{YÊU CẦU CHỨC NĂNG}
+
+\subsection{Đo và giám sát độ ẩm đất}
+
+Hệ thống thực hiện đọc tín hiệu tương tự từ cảm biến
+độ ẩm đất thông qua ngoại vi ADC của vi điều khiển.
+Giá trị ADC được xử lý và quy đổi thành độ ẩm theo
+thang phần trăm từ 0 đến 100\%.
+
+Tác vụ đọc cảm biến được thực hiện với khoảng thời
+gian định kỳ danh định là 1000 ms. Phương pháp lấy
+trung bình 8 mẫu ADC được sử dụng nhằm giảm ảnh hưởng
+của nhiễu đến kết quả đo.
+
+\subsection{Chế độ tưới tự động (AUTO)}
+
+Trong chế độ tự động, hệ thống điều khiển máy bơm
+dựa trên độ ẩm đất đo được và ngưỡng độ ẩm do người
+sử dụng thiết lập.
+
+Để hạn chế việc đóng ngắt relay liên tục, hệ thống
+sử dụng thuật toán Hysteresis với biên độ 5 điểm
+phần trăm quanh ngưỡng cài đặt.
+
+Gọi $H$ là độ ẩm đất đo được và $H_{\mathrm{set}}$
+là ngưỡng độ ẩm cài đặt. Trạng thái máy bơm được
+xác định theo nguyên tắc:
+
+\begin{itemize}
+    \item Nếu $H < H_{\mathrm{set}} - 5$:
+    bật máy bơm.
+
+    \item Nếu $H \geq H_{\mathrm{set}} + 5$:
+    tắt máy bơm.
+
+    \item Nếu $H_{\mathrm{set}} - 5 \leq H
+    < H_{\mathrm{set}} + 5$: giữ nguyên trạng thái
+    trước đó của máy bơm.
+\end{itemize}
+
+Ngưỡng độ ẩm mặc định của hệ thống là 60\%. Người
+sử dụng có thể điều chỉnh ngưỡng trong khoảng từ
+10\% đến 90\%, với mỗi bước thay đổi là 5 điểm
+phần trăm.
+
+\subsection{Chế độ điều khiển thủ công (MANUAL)}
+
+Trong chế độ thủ công, người sử dụng có thể chủ
+động bật hoặc tắt máy bơm thông qua nút nhấn PUMP
+hoặc lệnh điều khiển từ máy tính.
+
+Trạng thái máy bơm trong chế độ này không phụ thuộc
+vào giá trị độ ẩm đất. Khi chuyển đổi trạng thái
+hoạt động, hệ thống thực hiện tắt máy bơm.
+
+\subsection{Thiết lập thông số bằng nút nhấn}
+
+Hệ thống sử dụng bốn nút nhấn để thực hiện các
+chức năng điều khiển, được trình bày trong
+Bảng~\ref{tab:chuc_nang_nut_nhan}.
+
+\begin{table}[H]
+    \centering
+    \caption{Chức năng các nút nhấn}
+    \label{tab:chuc_nang_nut_nhan}
+    \begin{tabular}{|c|c|p{8cm}|}
+        \hline
+        \textbf{STT} & \textbf{Nút nhấn}
+        & \textbf{Chức năng} \\ \hline
+
+        1 & MODE & Chuyển đổi chế độ hoạt động
+        AUTO và MANUAL. \\ \hline
+
+        2 & UP & Tăng ngưỡng độ ẩm thêm
+        5 điểm phần trăm. \\ \hline
+
+        3 & DOWN & Giảm ngưỡng độ ẩm đi
+        5 điểm phần trăm. \\ \hline
+
+        4 & PUMP & Bật hoặc tắt máy bơm
+        trong chế độ MANUAL. \\ \hline
+    \end{tabular}
+\end{table}
+
+Các nút nhấn được xử lý bằng phần mềm chống dội
+nhằm hạn chế việc ghi nhận nhiều sự kiện khi người
+sử dụng chỉ nhấn nút một lần.
+
+\subsection{Hiển thị thông tin}
+
+Màn hình LCD 16x2 được sử dụng để hiển thị các
+thông số hoạt động của hệ thống, bao gồm:
+
+\begin{itemize}
+    \item Độ ẩm đất hiện tại.
+    \item Ngưỡng độ ẩm cài đặt.
+    \item Chế độ hoạt động của hệ thống.
+    \item Trạng thái bật hoặc tắt của máy bơm.
+\end{itemize}
+
+\subsection{Giao tiếp với máy tính}
+
+Hệ thống sử dụng ngoại vi USART2 để truyền và nhận
+dữ liệu với máy tính. Tốc độ truyền được thiết lập
+là 115200 baud, với định dạng khung truyền 8N1.
+
+Thông tin trạng thái của hệ thống được gửi định kỳ
+đến máy tính. Ngoài ra, người sử dụng có thể gửi
+các lệnh điều khiển thông qua UART.
+
+\begin{table}[H]
+    \centering
+    \caption{Các lệnh điều khiển qua UART}
+    \label{tab:lenh_uart}
+    \begin{tabular}{|c|p{10cm}|}
+        \hline
+        \textbf{Lệnh} & \textbf{Chức năng} \\ \hline
+        \texttt{m} & Chuyển đổi chế độ hoạt động.
+        \\ \hline
+        \texttt{p} & Bật hoặc tắt máy bơm trong
+        chế độ MANUAL. \\ \hline
+        \texttt{+} & Tăng ngưỡng độ ẩm. \\ \hline
+        \texttt{-} & Giảm ngưỡng độ ẩm. \\ \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Phát hiện và xử lý lỗi cảm biến}
+
+Khi mới khởi động, hệ thống hoạt động ở trạng thái
+IDLE để chờ dữ liệu hợp lệ từ cảm biến.
+
+Trong quá trình hoạt động ở chế độ AUTO, nếu giá
+trị ADC nằm ngoài khoảng hợp lệ, hệ thống chuyển
+sang trạng thái ERROR và tắt máy bơm.
+
+Khi cảm biến cung cấp trở lại dữ liệu hợp lệ,
+hệ thống tự động phục hồi về trạng thái AUTO
+để tiếp tục quá trình giám sát và điều khiển.
+
+
+\section{PHẠM VI THỰC HIỆN}
+
+Đề tài tập trung vào việc thiết kế hệ thống nhúng
+giám sát độ ẩm đất và điều khiển tưới cây sử dụng
+vi điều khiển STM32F103C8T6.
+
+Phần mềm được xây dựng bằng ngôn ngữ C, sử dụng
+hệ điều hành thời gian thực FreeRTOS và được tổ
+chức thành các mô-đun chức năng riêng biệt.
+
+Phần cứng được thiết kế bằng phần mềm KiCad, bao
+gồm sơ đồ nguyên lý và thiết kế mạch in PCB.
+
+Quá trình mô phỏng được thực hiện bằng Mokxi để
+minh họa nguyên lý hoạt động của hệ thống và
+Renode để kiểm thử chương trình firmware STM32
+sử dụng FreeRTOS.
+
+Các thông số chuyển đổi ADC sang độ ẩm cần được
+hiệu chuẩn lại trên cảm biến thực tế nhằm bảo đảm
+kết quả đo phù hợp với điều kiện sử dụng.
+
+
+% ==================================================
+% CHƯƠNG 2: CƠ SỞ LÝ THUYẾT
+% ==================================================
+
+\chuong{Cơ sở lý thuyết}
+
+\section{VI ĐIỀU KHIỂN STM32F103C8T6}
+
+\subsection{Tổng quan và kiến trúc}
+
+STM32F103C8T6 là vi điều khiển 32 bit thuộc dòng STM32F1
+của STMicroelectronics, sử dụng lõi ARM Cortex-M3.
+Vi điều khiển được tích hợp các ngoại vi ADC, GPIO,
+USART, SPI, I2C và các bộ định thời, phù hợp với
+những ứng dụng điều khiển và hệ thống nhúng.
+
+Trong đề tài, board STM32 Blue Pill được sử dụng
+làm bộ xử lý trung tâm, đảm nhiệm việc thu thập
+dữ liệu cảm biến, xử lý thuật toán điều khiển
+và giao tiếp với các thiết bị ngoại vi
+\cite{lecture,stm32datasheet}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+        {hinh/stm32.png}
+    \caption{Sơ đồ chân board STM32F103C8T6 Blue Pill}
+    \label{fig:stm32_pinout}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Thông số vi điều khiển STM32F103C8T6}
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Thông số} & \textbf{Giá trị} \\ \hline
+        Kiến trúc & ARM Cortex-M3, 32 bit \\ \hline
+        Tần số tối đa & 72 MHz \\ \hline
+        Flash & 64 KB \\ \hline
+        SRAM & 20 KB \\ \hline
+        Điện áp hoạt động & 2,0--3,6 V \\ \hline
+        Độ phân giải ADC & 12 bit \\ \hline
+        Giao tiếp & USART, SPI, I2C, CAN, USB \\ \hline
+        Kiểu đóng gói & LQFP48 \\ \hline
+    \end{tabular}
+\end{table}
+
+Các thành phần quan trọng của kiến trúc Cortex-M3
+được sử dụng trong đề tài gồm bộ điều khiển ngắt
+NVIC, bộ định thời SysTick và cơ chế ánh xạ
+thanh ghi ngoại vi vào không gian bộ nhớ.
+Đây là những thành phần hỗ trợ quá trình xử lý
+ngắt và hoạt động của hệ điều hành FreeRTOS.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[
+        width=0.95\linewidth,
+        height=0.45\textheight,
+        keepaspectratio
+    ]{hinh/System_architecture.png}
+    \caption{Sơ đồ kiến trúc vi điều khiển STM32}
+    \label{fig:stm32_architecture}
+\end{figure}
+
+\subsection{Hệ thống xung clock}
+
+Nguồn xung ngoài HSE có tần số 8 MHz được đưa
+qua bộ nhân tần PLL với hệ số nhân 9 để tạo
+xung clock hệ thống:
+
+\begin{equation}
+    f_{\mathrm{SYSCLK}}=8\times9=72\,\mathrm{MHz}
+\end{equation}
+
+Các bus AHB, APB1 và APB2 cung cấp xung clock
+cho CPU và các ngoại vi.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        b/.style={draw,rounded corners=2pt,
+        align=center,minimum width=3cm,
+        minimum height=1cm,font=\small},
+        >=latex
+    ]
+    \node[b,fill=blue!10] (hse) at (0,0)
+        {HSE\\8 MHz};
+    \node[b] (pll) at (4,0)
+        {PLL $\times$ 9};
+    \node[b,fill=green!10] (sys) at (8,0)
+        {SYSCLK\\72 MHz};
+
+    \node[b] (ahb) at (0,-2.5)
+        {AHB\\72 MHz};
+    \node[b] (apb1) at (4,-2.5)
+        {APB1\\36 MHz};
+    \node[b] (apb2) at (8,-2.5)
+        {APB2\\72 MHz};
+    \node[b] (adc) at (8,-4.5)
+        {ADC\\12 MHz};
+
+    \draw[->,thick] (hse)--(pll);
+    \draw[->,thick] (pll)--(sys);
+    \draw[->] (sys.south)--(8,-1.4)
+        -|(ahb.north);
+    \draw[->] (ahb)--node[above]{/2}(apb1);
+    \draw[->] (ahb.south)--(0,-3.4)
+        -|(apb2.south);
+    \draw[->] (apb2)--node[right]{/6}(adc);
+    \end{tikzpicture}
+    \caption{Sơ đồ phân bố xung clock hệ thống}
+\end{figure}
+
+Cấu hình xung clock được thực hiện trong hàm
+\texttt{SystemClock\_Config()} của firmware.
+
+
+\section{CẢM BIẾN ĐỘ ẨM ĐẤT VÀ ADC}
+
+\subsection{Nguyên lý cảm biến độ ẩm điện dung}
+
+Cảm biến độ ẩm điện dung hoạt động dựa trên
+sự thay đổi đặc tính điện môi của đất khi
+hàm lượng nước thay đổi.
+
+Điện dung của tụ điện phẳng lý tưởng được
+biểu diễn bởi:
+
+\begin{equation}
+    C=\varepsilon_0\varepsilon_r\frac{A}{d}
+\end{equation}
+
+Trong đó $A$ là diện tích bản cực, $d$ là
+khoảng cách giữa hai bản cực và
+$\varepsilon_r$ là hằng số điện môi tương đối.
+
+Mạch điện tử của cảm biến chuyển đổi sự thay
+đổi điện dung thành tín hiệu điện áp tương tự.
+
+So với cảm biến điện trở, cảm biến điện dung
+có ưu điểm là hạn chế hiện tượng ăn mòn điện cực.
+
+Trong hệ thống, tín hiệu analog được đưa vào
+chân PA0 của STM32 và được chuyển đổi bằng ADC1.
+
+\subsection{Nguyên lý chuyển đổi ADC}
+
+ADC chuyển đổi tín hiệu điện áp tương tự
+thành giá trị số để vi điều khiển xử lý.
+
+Với độ phân giải 12 bit, ADC có:
+
+\begin{equation}
+    L=2^{12}=4096
+\end{equation}
+
+Giá trị ADC nằm trong khoảng từ 0 đến 4095.
+Với điện áp tham chiếu 3,3 V, bước lượng tử
+hóa lý tưởng là:
+
+\begin{equation}
+    \Delta V=\frac{3,3}{4096}
+    \approx0,806\,\mathrm{mV}
+\end{equation}
+
+Điện áp đầu vào có thể được ước lượng:
+
+\begin{equation}
+    V_{\mathrm{in}}\approx
+    \frac{ADC}{4095}V_{\mathrm{ref}}
+\end{equation}
+
+\subsection{Lọc và chuyển đổi dữ liệu độ ẩm}
+
+Để giảm ảnh hưởng của nhiễu, firmware lấy
+trung bình tám mẫu ADC liên tiếp:
+
+\begin{equation}
+    ADC_{\mathrm{avg}}=
+    \frac{1}{8}\sum_{i=1}^{8}ADC_i
+\end{equation}
+
+Hai điểm hiệu chuẩn được thiết lập trong
+file \texttt{app\_config.h}:
+
+\begin{itemize}
+    \item Đất khô: $ADC_{\mathrm{dry}}=3164$.
+    \item Đất ướt: $ADC_{\mathrm{wet}}=1576$.
+\end{itemize}
+
+Độ ẩm được xác định bằng nội suy tuyến tính:
+
+\begin{equation}
+    H=
+    \frac{3164-ADC_{\mathrm{avg}}}{1588}
+    \times100
+\end{equation}
+
+Kết quả được tính bằng số nguyên và giới hạn
+trong khoảng từ 0 đến 100\%.
+
+\begin{table}[H]
+    \centering
+    \caption{Quan hệ giữa ADC và độ ẩm}
+    \begin{tabular}{|c|c|l|}
+        \hline
+        \textbf{ADC} & \textbf{Độ ẩm} &
+        \textbf{Ý nghĩa} \\ \hline
+        3164 & 0\% & Điểm đất khô \\ \hline
+        2690 & 29\% & Độ ẩm thấp \\ \hline
+        2500 & 41\% & Độ ẩm trung bình thấp \\ \hline
+        2370 & 50\% & Trung điểm thang đo \\ \hline
+        2052 & 70\% & Độ ẩm cao \\ \hline
+        1576 & 100\% & Điểm đất ướt \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\small,>=latex]
+    \draw[->] (0,0)--(11,0) node[right]{ADC};
+    \draw[->] (0,0)--(0,5) node[above]{Độ ẩm (\%)};
+
+    \foreach \y/\v in {0/0,2/50,4/100}{
+        \draw[gray!30,dashed] (0,\y)--(10,\y);
+        \node[left] at (0,\y) {\v};
+    }
+
+    \draw[blue,very thick]
+        (0.5,4)--(2,4)--(8,0)--(9.5,0);
+
+    \foreach \x/\v in {2/1576,5/2370,8/3164}{
+        \draw[dashed,gray] (\x,0)--(\x,4);
+        \node[below] at (\x,0) {\v};
+    }
+
+    \fill[blue] (2,4) circle (2pt);
+    \fill[blue] (5,2) circle (2pt);
+    \fill[blue] (8,0) circle (2pt);
+    \end{tikzpicture}
+    \caption{Đặc tuyến quy đổi ADC thành độ ẩm}
+\end{figure}
+
+Giá trị phần trăm trên biểu diễn độ ẩm tương
+đối theo hai điểm hiệu chuẩn, không mặc nhiên
+tương đương với hàm lượng nước thể tích của đất.
+
+\subsection{Phát hiện dữ liệu cảm biến không hợp lệ}
+
+Firmware sử dụng dung sai 300 đơn vị ADC
+để xác định dữ liệu bất thường.
+
+Khoảng ADC hợp lệ:
+
+\begin{equation}
+    1576-300\leq ADC_{\mathrm{avg}}\leq3164+300
+\end{equation}
+
+Hay:
+
+\begin{equation}
+    1276\leq ADC_{\mathrm{avg}}\leq3464
+\end{equation}
+
+Nếu giá trị nằm ngoài khoảng trên hoặc quá
+trình chuyển đổi ADC gặp lỗi, chương trình
+đánh dấu cảm biến không hợp lệ.
+
+Trong chế độ AUTO, bộ điều khiển sẽ chuyển
+sang ERROR và tắt máy bơm.
+
+Các thông số hiệu chuẩn cần được kiểm chứng
+lại trên cảm biến thực tế \cite{repository}.
+
+
+\section{GPIO VÀ CHỐNG DỘI NÚT NHẤN}
+
+GPIO là ngoại vi vào ra đa dụng của vi điều
+khiển. Các chân GPIO có thể được cấu hình
+ở chế độ Input, Output, Analog hoặc
+Alternate Function \cite{lecture,rm0008}.
+
+Trong đề tài, GPIO được sử dụng để đọc
+nút nhấn, điều khiển relay và giao tiếp
+màn hình LCD.
+
+\subsection{GPIO đầu vào}
+
+Bốn nút nhấn được cấu hình ở chế độ
+Input Pull-up.
+
+Khi chưa nhấn, chân GPIO ở mức HIGH.
+Khi nhấn, chân GPIO được nối xuống GND
+và chuyển sang mức LOW.
+
+Do đó, các nút nhấn hoạt động theo
+nguyên tắc Active Low.
+
+\subsection{GPIO đầu ra}
+
+Relay được điều khiển thông qua chân PA4
+và hoạt động theo nguyên tắc kích mức thấp.
+
+\begin{table}[H]
+    \centering
+    \caption{Tín hiệu điều khiển relay}
+    \begin{tabular}{|c|c|c|}
+        \hline
+        \textbf{PA4} & \textbf{Relay} &
+        \textbf{Máy bơm} \\ \hline
+        LOW & Kích hoạt & ON \\ \hline
+        HIGH & Không kích hoạt & OFF \\ \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Thuật toán chống dội nút nhấn}
+
+Tiếp điểm cơ khí của nút nhấn có thể dao
+động giữa hai mức logic trước khi ổn định.
+
+Nếu đọc trực tiếp tín hiệu, một lần nhấn
+có thể bị nhận dạng thành nhiều sự kiện.
+
+Nhóm sử dụng phương pháp xác nhận trạng thái
+mới sau ba lần lấy mẫu liên tiếp, với khoảng
+chờ giữa các lần đọc là 20 ms.
+
+\begin{equation}
+    T_{\mathrm{debounce}}\approx3\times20
+    =60\,\mathrm{ms}
+\end{equation}
+
+Đây là khoảng thời gian danh định tính theo
+ba chu kỳ lấy mẫu. Thời gian đáp ứng thực tế
+còn phụ thuộc vào thời điểm nhấn nút và quá
+trình lập lịch.
+
+Một sự kiện nhấn được tạo ra khi trạng thái
+ổn định chuyển sang mức LOW.
+
+
+\section{GIAO TIẾP UART VÀ NGẮT}
+
+\subsection{Nguyên lý UART}
+
+UART là phương thức truyền dữ liệu nối tiếp
+không đồng bộ, sử dụng các đường tín hiệu TX,
+RX và điện thế tham chiếu GND.
+
+Hai thiết bị giao tiếp cần thống nhất tốc độ
+baud và định dạng khung truyền \cite{lecture}.
+
+Hệ thống sử dụng USART2 với các thông số:
+
+\begin{table}[H]
+    \centering
+    \caption{Cấu hình USART2}
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Thông số} & \textbf{Giá trị} \\ \hline
+        Baud rate & 115200 baud \\ \hline
+        Data bit & 8 bit \\ \hline
+        Parity & None \\ \hline
+        Stop bit & 1 bit \\ \hline
+        TX & PA2 \\ \hline
+        RX & PA3 \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.98\linewidth]
+        {hinh/Uart.png}
+    \caption{Cấu trúc khung truyền dữ liệu UART 8N1}
+    \label{fig:uart_frame}
+\end{figure}
+
+Thời gian truyền một bit:
+
+\begin{equation}
+    T_{\mathrm{bit}}=\frac{1}{115200}
+    \approx8,68\,\mu\mathrm{s}
+\end{equation}
+
+Thời gian truyền một khung dữ liệu 8N1:
+
+\begin{equation}
+    T_{\mathrm{frame}}=10T_{\mathrm{bit}}
+    \approx86,81\,\mu\mathrm{s}
+\end{equation}
+
+\subsection{Truyền nhận dữ liệu bằng ngắt}
+
+Ngắt cho phép CPU xử lý các sự kiện ngoại vi
+mà không cần liên tục kiểm tra trạng thái của
+thiết bị bằng phương pháp Polling.
+
+NVIC thực hiện quản lý và phân phối các yêu
+cầu ngắt đến bộ xử lý Cortex-M3
+\cite{lecture}.
+
+Firmware sử dụng hai hàm HAL:
+
+\begin{itemize}
+    \item \texttt{HAL\_UART\_Transmit\_IT()}:
+    truyền dữ liệu bằng ngắt.
+
+    \item \texttt{HAL\_UART\_Receive\_IT()}:
+    nhận dữ liệu bằng ngắt.
+\end{itemize}
+
+Khi nhận được một ký tự, hàm callback cập
+nhật bộ đếm sự kiện tương ứng để Control
+Task xử lý.
+
+Phương pháp này giúp giảm thời gian chờ
+truyền nhận UART trong các tác vụ.
+
+
+\section{MÀN HÌNH LCD1602}
+
+LCD1602 là màn hình ký tự gồm hai hàng,
+mỗi hàng hiển thị tối đa 16 ký tự.
+
+Trong đề tài, LCD sử dụng giao tiếp
+song song 4 bit nhằm tiết kiệm chân GPIO.
+
+\begin{table}[H]
+    \centering
+    \caption{Các tín hiệu giao tiếp LCD}
+    \begin{tabular}{|c|p{9cm}|}
+        \hline
+        \textbf{Tín hiệu} &
+        \textbf{Chức năng} \\ \hline
+        RS & Chọn thanh ghi lệnh hoặc dữ liệu. \\ \hline
+        RW & Chọn chế độ đọc hoặc ghi. \\ \hline
+        E & Tín hiệu cho phép LCD nhận dữ liệu. \\ \hline
+        D4--D7 & Bốn đường truyền dữ liệu. \\ \hline
+    \end{tabular}
+\end{table}
+
+Chân RW được nối GND để LCD hoạt động
+ở chế độ ghi.
+
+Mỗi byte dữ liệu được chia thành hai
+phần 4 bit. Bốn bit cao được truyền trước,
+sau đó truyền bốn bit thấp.
+
+Màn hình được sử dụng để hiển thị độ ẩm,
+ngưỡng cài đặt, chế độ hoạt động và
+trạng thái máy bơm.
+
+
+\section{LẬP TRÌNH THEO MÔ-ĐUN}
+
+Lập trình theo mô-đun là phương pháp chia
+chương trình thành những thành phần riêng
+biệt, mỗi thành phần đảm nhiệm một chức
+năng xác định \cite{lecture}.
+
+Trong ngôn ngữ C, một mô-đun thường
+bao gồm hai loại file:
+
+\begin{itemize}
+    \item File .h: khai báo kiểu dữ liệu,
+    nguyên mẫu hàm và giao diện mô-đun.
+
+    \item File .c: cài đặt các hàm và
+    thuật toán xử lý.
+\end{itemize}
+
+Quá trình xây dựng chương trình gồm các
+giai đoạn tiền xử lý, biên dịch và liên kết.
+
+Việc sử dụng include guard trong file header
+giúp hạn chế khai báo lặp lại, trong khi
+từ khóa extern cho phép tham chiếu đến
+biến được định nghĩa tại mô-đun khác.
+
+Trong đề tài, mã nguồn được chia thành các
+mô-đun đọc cảm biến, xử lý nút nhấn, điều
+khiển tưới cây, relay, LCD và UART.
+
+Cấu trúc chi tiết của từng mô-đun sẽ
+được trình bày trong Chương 4.
+
+
+\section{MÁY TRẠNG THÁI HỮU HẠN FSM}
+
+\subsection{Khái niệm}
+
+FSM là mô hình mô tả hoạt động của
+hệ thống bằng một tập hữu hạn các
+trạng thái và điều kiện chuyển
+trạng thái \cite{lecture}.
+
+Quan hệ chuyển trạng thái được biểu diễn:
+
+\begin{equation}
+    S_{k+1}=f(S_k,X_k)
+\end{equation}
+
+Trong đó $S_k$ là trạng thái hiện tại,
+$X_k$ là tín hiệu đầu vào và $S_{k+1}$
+là trạng thái tiếp theo.
+
+FSM giúp tổ chức thuật toán điều khiển
+một cách rõ ràng, thuận tiện cho việc
+kiểm thử các điều kiện hoạt động.
+
+\subsection{Ứng dụng trong đề tài}
+
+Hệ thống tưới cây sử dụng bốn trạng thái:
+
+\begin{table}[H]
+    \centering
+    \caption{Các trạng thái của hệ thống}
+    \begin{tabular}{|c|p{9cm}|}
+        \hline
+        \textbf{Trạng thái} &
+        \textbf{Chức năng} \\ \hline
+        IDLE & Chờ dữ liệu cảm biến hợp lệ. \\ \hline
+        AUTO & Tự động điều khiển máy bơm. \\ \hline
+        MANUAL & Điều khiển máy bơm thủ công. \\ \hline
+        ERROR & Xử lý dữ liệu cảm biến bất thường. \\ \hline
+    \end{tabular}
+\end{table}
+
+Máy trạng thái được triển khai bằng kiểu
+dữ liệu enum và cấu trúc switch-case.
+
+Sơ đồ chuyển trạng thái và các điều kiện
+xử lý cụ thể được trình bày trong Chương 4.
+
+
+\section{HỆ ĐIỀU HÀNH FREERTOS}
+
+\subsection{Tổng quan}
+
+FreeRTOS là nhân hệ điều hành thời gian
+thực dành cho các hệ thống nhúng có tài
+nguyên bộ nhớ giới hạn.
+
+FreeRTOS cung cấp các cơ chế quản lý tác vụ,
+lập lịch, đồng bộ và giao tiếp giữa các
+tác vụ \cite{cmsis,freertos}.
+
+Trong hệ thống một lõi CPU, các tác vụ
+được thực thi xen kẽ thông qua cơ chế
+chuyển đổi ngữ cảnh.
+
+\subsection{Tác vụ và bộ lập lịch}
+
+Mỗi Task có vùng stack, mức ưu tiên
+và ngữ cảnh thực thi riêng.
+
+Một Task có thể tồn tại trong bốn
+trạng thái cơ bản:
+
+\begin{itemize}
+    \item Running: đang được CPU thực thi.
+    \item Ready: sẵn sàng thực thi.
+    \item Blocked: đang chờ thời gian hoặc sự kiện.
+    \item Suspended: bị tạm ngưng.
+\end{itemize}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{tikzpicture}[
+        >=latex,
+        state/.style={
+            draw,
+            rounded corners=4pt,
+            minimum width=3.2cm,
+            minimum height=1cm,
+            align=center,
+            font=\small\bfseries
+        },
+        every node/.style={font=\small}
+    ]
+
+    % Bon trang thai
+    \node[state,fill=green!15]
+        (ready) at (0,0) {READY};
+
+    \node[state,fill=blue!12]
+        (running) at (7,0) {RUNNING};
+
+    \node[state,fill=gray!15]
+        (suspended) at (0,-3.8) {SUSPENDED};
+
+    \node[state,fill=orange!15]
+        (blocked) at (7,-3.8) {BLOCKED};
+
+    % READY -> RUNNING
+    \draw[->,thick]
+        ([yshift=2.5mm]ready.east)
+        -- node[above] {Scheduler}
+        ([yshift=2.5mm]running.west);
+
+    % RUNNING -> READY
+    \draw[->,thick]
+        ([yshift=-2.5mm]running.west)
+        -- node[below] {Preemption}
+        ([yshift=-2.5mm]ready.east);
+
+    % READY -> SUSPENDED
+    \draw[->,thick]
+        ([xshift=-6mm]ready.south)
+        -- node[left] {Suspend}
+        ([xshift=-6mm]suspended.north);
+
+    % SUSPENDED -> READY
+    \draw[->,thick]
+        ([xshift=6mm]suspended.north)
+        -- node[right] {Resume}
+        ([xshift=6mm]ready.south);
+
+    % RUNNING -> BLOCKED
+    \draw[->,thick]
+        (running.south)
+        -- node[right] {Delay/Wait}
+        (blocked.north);
+
+    % BLOCKED -> READY
+    \draw[->,thick]
+        (blocked.north west)
+        -- node[midway,above,sloped]
+        {Event/Timeout}
+        (ready.south east);
+
+    \end{tikzpicture}
+    \caption{Minh họa các trạng thái cơ bản của Task}
+    \label{fig:task_states}
+\end{figure}
+
+Firmware sử dụng cơ chế lập lịch preemptive,
+cho phép tác vụ có độ ưu tiên cao hơn giành
+quyền thực thi khi chuyển sang trạng thái Ready.
+
+Tần số tick được thiết lập bằng 1000 Hz,
+tương ứng với chu kỳ:
+
+\begin{equation}
+    T_{\mathrm{tick}}=\frac{1}{1000}
+    =1\,\mathrm{ms}
+\end{equation}
+
+Các tác vụ sử dụng osDelay() để chuyển
+sang trạng thái chờ và nhường CPU cho
+những tác vụ khác.
+
+\subsection{Đồng bộ dữ liệu bằng Mutex}
+
+Khi nhiều tác vụ truy cập cùng một vùng
+dữ liệu, có thể xảy ra hiện tượng tranh
+chấp tài nguyên.
+
+Mutex là cơ chế bảo vệ tài nguyên dùng
+chung, bảo đảm chỉ tác vụ đang sở hữu
+Mutex được truy cập vùng dữ liệu
+được bảo vệ.
+
+FreeRTOS Mutex còn hỗ trợ cơ chế kế thừa
+độ ưu tiên nhằm hạn chế ảnh hưởng của
+hiện tượng đảo ngược độ ưu tiên.
+
+Trong đề tài, Mutex được sử dụng để bảo
+vệ cấu trúc dữ liệu chứa độ ẩm, ngưỡng
+cài đặt, chế độ hoạt động, trạng thái
+máy bơm và cờ hợp lệ của cảm biến.
+
+\subsection{Giao diện CMSIS-RTOS}
+
+Firmware sử dụng CMSIS-RTOS phiên bản 1
+làm giao diện lập trình với FreeRTOS.
+
+\begin{table}[H]
+    \centering
+    \caption{Các API CMSIS-RTOS chính}
+    \begin{tabular}{|l|p{7cm}|}
+        \hline
+        \textbf{API} & \textbf{Chức năng} \\ \hline
+        \texttt{osThreadDef()} &
+        Khai báo tác vụ. \\ \hline
+        \texttt{osThreadCreate()} &
+        Tạo tác vụ. \\ \hline
+        \texttt{osMutexCreate()} &
+        Tạo Mutex. \\ \hline
+        \texttt{osMutexWait()} &
+        Yêu cầu sở hữu Mutex. \\ \hline
+        \texttt{osMutexRelease()} &
+        Giải phóng Mutex. \\ \hline
+        \texttt{osDelay()} &
+        Đưa tác vụ vào trạng thái chờ. \\ \hline
+        \texttt{osKernelStart()} &
+        Khởi động bộ lập lịch. \\ \hline
+    \end{tabular}
+\end{table}
+
+Thông số và chức năng của năm tác vụ
+FreeRTOS được phân tích chi tiết
+trong chương thiết kế phần mềm.
+
+
+\section{THUẬT TOÁN HYSTERESIS}
+
+Nếu máy bơm được điều khiển dựa trên
+một ngưỡng độ ẩm duy nhất, relay có thể
+đóng ngắt liên tục khi tín hiệu đo
+dao động quanh ngưỡng.
+
+Hysteresis sử dụng hai ngưỡng điều
+khiển khác nhau cho quá trình bật
+và tắt máy bơm.
+
+Gọi $H_{\mathrm{set}}$ là ngưỡng độ
+ẩm cài đặt và $\Delta H$ là biên
+Hysteresis.
+
+Hai ngưỡng điều khiển:
+
+\begin{equation}
+    H_{\mathrm{ON}}=
+    H_{\mathrm{set}}-\Delta H
+\end{equation}
+
+\begin{equation}
+    H_{\mathrm{OFF}}=
+    H_{\mathrm{set}}+\Delta H
+\end{equation}
+
+Trong firmware, biên Hysteresis được
+thiết lập bằng 5 điểm phần trăm.
+
+Quy luật điều khiển:
+
+\begin{equation}
+    P_{k+1}=
+    \begin{cases}
+    1,&H<H_{\mathrm{set}}-5\\
+    0,&H\geq H_{\mathrm{set}}+5\\
+    P_k,&\text{các trường hợp còn lại}
+    \end{cases}
+\end{equation}
+
+Trong đó $P_k$ là trạng thái bơm
+trước đó, với quy ước 1 là bật
+và 0 là tắt.
+
+Với ngưỡng mặc định 60\%, máy bơm
+được bật khi độ ẩm nhỏ hơn 55\%
+và tắt khi độ ẩm lớn hơn hoặc
+bằng 65\%.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\small,>=latex]
+
+    \fill[green!18] (0,0) rectangle (5.5,1);
+    \fill[orange!22] (5.5,0) rectangle (6.5,1);
+    \fill[gray!20] (6.5,0) rectangle (10,1);
+    \draw (0,0) rectangle (10,1);
+
+    \node at (2.75,0.5) {BẬT BƠM};
+    \node at (8.25,0.5) {TẮT BƠM};
+
+    \foreach \x/\v in {0/0,5.5/55,6.5/65,10/100}{
+        \draw (\x,0)--(\x,-0.15);
+        \node[below] at (\x,-0.15) {\v\%};
+    }
+
+    \draw[->] (6,-1.1)--(6,0);
+    \node[below] at (6,-1.1)
+        {Giữ nguyên trạng thái};
+
+    \node[above] at (5,1)
+        {Ngưỡng cài đặt 60\%};
+
+    \end{tikzpicture}
+    \caption{Các vùng điều khiển của thuật toán Hysteresis}
+\end{figure}
+
+Thuật toán tạo ra vùng giữ trạng thái
+rộng 10 điểm phần trăm, giúp hạn chế
+việc đóng ngắt relay liên tục.
+
+Hysteresis chỉ được áp dụng khi hệ
+thống hoạt động trong chế độ AUTO
+và dữ liệu cảm biến hợp lệ.
+
+
+\section{KẾT LUẬN CHƯƠNG}
+
+Các kiến thức về kiến trúc STM32,
+GPIO, ADC, UART, ngắt, lập trình
+mô-đun, FSM và FreeRTOS là cơ sở
+để xây dựng hệ thống tưới cây
+thông minh.
+
+Việc kết hợp thuật toán Hysteresis
+với máy trạng thái và cơ chế đa
+tác vụ giúp tổ chức hệ thống
+điều khiển rõ ràng và thuận tiện
+cho quá trình kiểm thử.
+
+
+% ==================================================
+% CHƯƠNG 3
+% ==================================================
+
+\input{chuong3}
+
+
+% ==================================================
+% CHƯƠNG 4
+% ==================================================
+
+\input{chuong4}
+
+
+% ==================================================
+% CHƯƠNG 5
+% ==================================================
+
+\input{chuong5}
+
+
+% ==================================================
+% CHƯƠNG 6
+% ==================================================
+
+\input{chuong6}
+
+
+% ==================================================
+% TÀI LIỆU THAM KHẢO
+% ==================================================
+
+\phansau
+\input{tailieuthamkhao}
+
+\end{document}

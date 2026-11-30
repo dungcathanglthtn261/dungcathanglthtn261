@@ -1,0 +1,898 @@
+
+% ==================================================
+% CHƯƠNG 5: MÔ PHỎNG VÀ KIỂM THỬ
+% ==================================================
+
+\chuong{Mô phỏng và kiểm thử}
+
+
+% ==================================================
+% HAM CHEN HAI HINH ANH MOKXI
+% ==================================================
+
+\newcommand{\mokxipair}[5]{%
+    \begin{figure}[!htbp]
+        \centering
+
+        % Hinh ben trai
+        \begin{minipage}[t]{0.48\linewidth}
+            \centering
+            \vspace{0pt}
+
+            \includegraphics[
+                height=0.66\linewidth
+            ]{hinh/#1}
+
+            \par\vspace{2mm}
+            {\small (a) #2\par}
+
+        \end{minipage}
+        \hfill
+        % Hinh ben phai
+        \begin{minipage}[t]{0.48\linewidth}
+            \centering
+            \vspace{0pt}
+
+            \includegraphics[
+                height=0.66\linewidth
+            ]{hinh/#3}
+
+            \par\vspace{2mm}
+            {\small (b) #4\par}
+
+        \end{minipage}
+
+        \caption{#5}
+
+    \end{figure}%
+}
+
+
+
+\section{MỤC TIÊU VÀ PHƯƠNG PHÁP KIỂM THỬ}
+
+Quá trình mô phỏng và kiểm thử nhằm đánh giá
+khả năng đáp ứng các yêu cầu chức năng của
+hệ thống, bao gồm đọc độ ẩm, điều khiển bơm,
+chuyển đổi chế độ, điều chỉnh ngưỡng,
+hiển thị và giao tiếp UART.
+
+Nhóm sử dụng hai môi trường mô phỏng:
+
+\begin{itemize}
+    \item Mokxi: mô phỏng trực quan các linh kiện
+    và nguyên lý điều khiển hệ thống.
+
+    \item Renode: thực thi firmware STM32 sử dụng
+    FreeRTOS, kiểm tra FSM, Hysteresis,
+    ADC, GPIO và UART.
+\end{itemize}
+
+Kết quả mô phỏng là cơ sở đánh giá
+chức năng trước khi kiểm thử trên
+sản phẩm thực tế.
+
+
+\section{MÔ PHỎNG HỆ THỐNG TRÊN MOKXI}
+
+\subsection{Mô hình mô phỏng}
+
+Mokxi được sử dụng để xây dựng mô hình
+trực quan của hệ thống tưới cây thông minh.
+
+Mô hình gồm STM32 Blue Pill, cảm biến
+độ ẩm đất điện dung, LCD1602, bốn nút
+nhấn, relay, máy bơm DC và nguồn cấp.
+
+Các chân kết nối tương ứng với thiết kế
+phần cứng đã trình bày trong Chương 3.
+
+Đường dẫn dự án:
+
+\begin{center}
+    \url{https://app.mokxi.com/p/RN2hMLpKIqXbyVL_}
+\end{center}
+
+Các file mô phỏng được lưu trong thư mục
+\texttt{simulation/mokxi/}, bao gồm
+\texttt{mokxi\_project.json},
+\texttt{sketch\_mokxi.ino} và các file
+cấu hình kết nối \cite{repository,mokxi}.
+
+
+\subsection{Chương trình điều khiển}
+
+Chương trình Mokxi sử dụng Arduino STM32
+Core và tổ chức năm hàm xử lý định kỳ
+thông qua millis().
+
+Các hàm đọc cảm biến, xử lý nút nhấn,
+điều khiển, hiển thị và truyền UART
+có chu kỳ tương ứng với năm tác vụ
+trong firmware FreeRTOS.
+
+Trong chế độ AUTO, quy luật điều khiển
+máy bơm được xác định:
+
+\begin{equation}
+    P=
+    \begin{cases}
+        1,&H<H_{\mathrm{set}}\\
+        0,&H\geq H_{\mathrm{set}}
+    \end{cases}
+\end{equation}
+
+Trong đó $P=1$ tương ứng với bật bơm
+và $P=0$ tương ứng với tắt bơm.
+
+Ở chế độ MANUAL, nút PUMP được sử dụng
+để đảo trạng thái máy bơm.
+
+Ngưỡng mặc định bằng 60\%, giới hạn
+từ 0 đến 100\%, với bước thay đổi
+một điểm phần trăm.
+
+Mokxi sử dụng phiên bản chương trình
+đơn giản hóa, chưa triển khai FreeRTOS,
+Mutex, Hysteresis và các trạng thái
+IDLE, ERROR.
+
+
+\section{KẾT QUẢ KIỂM THỬ MOKXI}
+
+Nhóm thực hiện ba nhóm kịch bản kiểm thử.
+Kết quả được ghi nhận thông qua LCD1602
+và Serial Monitor.
+
+Các hình ảnh dưới đây được trích từ tài
+liệu kiểm thử của nhóm \cite{testreport}.
+
+
+\subsection{Kịch bản 1: Chế độ tưới tự động}
+
+Hệ thống được thiết lập ngưỡng độ ẩm 60\%.
+Khi độ ẩm nhỏ hơn ngưỡng, máy bơm được
+bật; khi độ ẩm lớn hơn hoặc bằng ngưỡng,
+máy bơm được tắt.
+
+\mokxipair
+    {mokxi_kb11.png}{Độ ẩm 29\%, bơm ON}
+    {mokxi_kb14.png}{Độ ẩm 75\%, bơm OFF}
+    {Kết quả kiểm thử chế độ AUTO}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Kết quả kiểm thử chế độ AUTO}
+    \label{tab:mokxi_auto_results}
+    \small
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{Mã} &
+        \textbf{Độ ẩm} &
+        \textbf{SET} &
+        \textbf{Bơm} &
+        \textbf{Đánh giá} \\ \hline
+        1-1 & 29\% & 60\% & ON & Đạt \\ \hline
+        1-2 & 57\% & 60\% & ON & Đạt \\ \hline
+        1-3 & 75\% & 60\% & OFF & Đạt \\ \hline
+        1-4 & 75\% & 60\% & OFF & Đạt \\ \hline
+    \end{tabular}
+\end{table}
+
+Các trạng thái ổn định phù hợp với
+thuật toán điều khiển theo một ngưỡng.
+
+Trong quá trình chuyển tiếp, Serial
+Monitor còn ghi nhận một bản tin có
+độ ẩm 69\% nhưng bơm vẫn ON trước
+khi xuất hiện trạng thái OFF.
+
+Ảnh chụp hiện có chưa đủ để xác định
+nguyên nhân và độ trễ chuyển trạng thái.
+
+
+\subsection{Kịch bản 2: Chế độ điều khiển thủ công}
+
+Hệ thống được chuyển từ AUTO sang
+MANUAL khi độ ẩm đất bằng 75\%.
+
+Người sử dụng nhấn PUMP để bật máy bơm.
+Khi độ ẩm thay đổi từ 31\% đến 75\%,
+máy bơm vẫn duy trì trạng thái ON.
+
+Sau khi nhấn PUMP lần tiếp theo,
+máy bơm chuyển sang OFF.
+
+\mokxipair
+    {mokxi_kb23.png}{Bơm duy trì ON}
+    {mokxi_kb24.png}{Tắt máy bơm}
+    {Kết quả kiểm thử chế độ MANUAL}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Kết quả kiểm thử chế độ MANUAL}
+    \label{tab:mokxi_manual_results}
+    \small
+    \begin{tabular}{|c|p{0.35\linewidth}|c|c|c|}
+        \hline
+        \textbf{Mã} &
+        \textbf{Thao tác} &
+        \textbf{Mode} &
+        \textbf{Bơm} &
+        \textbf{Đánh giá} \\ \hline
+        2-1 & Chuyển chế độ & MANUAL & OFF & Đạt \\ \hline
+        2-2 & Nhấn PUMP & MANUAL & ON & Đạt \\ \hline
+        2-3 & Thay đổi độ ẩm & MANUAL & ON & Đạt \\ \hline
+        2-4 & Nhấn PUMP lần nữa & MANUAL & OFF & Đạt \\ \hline
+        2-5 & Chuyển về AUTO & AUTO & OFF & Đạt \\ \hline
+    \end{tabular}
+\end{table}
+
+Kết quả cho thấy máy bơm được điều khiển
+độc lập với độ ẩm đất trong chế độ MANUAL.
+
+
+\subsection{Kịch bản 3: Điều chỉnh ngưỡng độ ẩm}
+
+Trong kịch bản này, độ ẩm đất được
+duy trì ở mức 50\% và hệ thống hoạt
+động trong chế độ AUTO.
+
+Khi giảm ngưỡng xuống 49\%, máy bơm
+chuyển sang OFF. Khi tăng ngưỡng
+lên 55\%, máy bơm được bật trở lại.
+
+\mokxipair
+    {mokxi_kb32.png}{SET bằng 49\%}
+    {mokxi_kb33.png}{SET bằng 55\%}
+    {Kiểm thử chức năng điều chỉnh ngưỡng}
+
+Hệ thống tiếp tục được kiểm tra tại
+hai đầu khoảng ngưỡng cài đặt 0\%
+và 100\%.
+
+\mokxipair
+    {mokxi_kb34.png}{SET bằng 100\%}
+    {mokxi_kb35.png}{SET bằng 0\%}
+    {Kiểm thử tại hai đầu khoảng ngưỡng}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Kết quả kiểm thử điều chỉnh ngưỡng}
+    \label{tab:mokxi_setpoint_results}
+    \small
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{Mã} &
+        \textbf{Độ ẩm} &
+        \textbf{SET} &
+        \textbf{Bơm} &
+        \textbf{Đánh giá} \\ \hline
+        3-1 & 50\% & 60\% & ON & Đạt \\ \hline
+        3-2 & 50\% & 49\% & OFF & Đạt \\ \hline
+        3-3 & 50\% & 55\% & ON & Đạt \\ \hline
+        3-4 & 50\% & 100\% & ON & Đạt \\ \hline
+        3-5 & 50\% & 0\% & OFF & Đạt \\ \hline
+    \end{tabular}
+\end{table}
+
+Kết quả phù hợp với quy luật điều khiển
+theo một ngưỡng của chương trình Mokxi.
+
+Để kiểm chứng đầy đủ cơ chế giới hạn
+ngưỡng, cần kiểm tra thêm thao tác UP
+tại 100\% và DOWN tại 0\%.
+
+
+\subsection{Nhận xét kết quả Mokxi}
+
+Cả 14 bước quan sát ở trạng thái ổn định
+trong tài liệu kiểm thử đều phù hợp với
+kết quả mong đợi.
+
+Kết quả này minh chứng các chức năng
+tưới tự động, điều khiển thủ công,
+thay đổi ngưỡng và hiển thị thông tin.
+
+Do một số ảnh thể hiện các bước liên
+tiếp hoặc trạng thái lặp lại, kết quả
+14/14 không tương đương với 14 bài
+kiểm thử tự động độc lập.
+
+
+\clearpage
+
+\section{MÔ PHỎNG FIRMWARE TRÊN RENODE}
+
+\subsection{Môi trường thực hiện}
+
+Renode cho phép thực thi trực tiếp
+file ELF được biên dịch từ firmware
+STM32 trên mô hình phần cứng ảo
+\cite{renode}.
+
+Theo báo cáo mô phỏng của nhóm ngày
+17/11/2026, môi trường thực hiện
+được thiết lập như sau:
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Môi trường kiểm thử Renode}
+    \small
+    \begin{tabular}{|p{0.37\linewidth}|p{0.51\linewidth}|}
+        \hline
+        \textbf{Thành phần} & \textbf{Thông số} \\ \hline
+        Hệ điều hành & Ubuntu 26.04.1 LTS \\ \hline
+        Renode & Phiên bản 1.17.0 \\ \hline
+        Trình biên dịch & arm-none-eabi-gcc 14.2.1 \\ \hline
+        Firmware & STM32 HAL, FreeRTOS \\ \hline
+        File thực thi & \texttt{build/Project.elf} \\ \hline
+        Mô hình phần cứng & \texttt{irrigation.repl} \\ \hline
+        Script khởi chạy & \texttt{irrigation.resc} \\ \hline
+        Script kiểm thử & \texttt{test\_irrigation.resc} \\ \hline
+    \end{tabular}
+\end{table}
+
+
+\subsection{Mô hình ngoại vi}
+
+Nhóm bổ sung một số mô hình ngoại vi
+để đáp ứng yêu cầu của firmware
+STM32 HAL F1.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Các ngoại vi trong mô hình Renode}
+    \small
+    \begin{tabular}{|p{0.25\linewidth}|p{0.63\linewidth}|}
+        \hline
+        \textbf{Ngoại vi} & \textbf{Chức năng} \\ \hline
+        RCC, FLASH &
+        Mô phỏng thanh ghi clock và độ trễ Flash.
+        \\ \hline
+        Bit-band &
+        Bổ sung vùng địa chỉ alias ngoại vi.
+        \\ \hline
+        ADC1 &
+        Cung cấp giá trị ADC có thể thay đổi.
+        \\ \hline
+        DWT &
+        Mô phỏng bộ đếm chu kỳ CPU.
+        \\ \hline
+        GPIOA &
+        Quan sát trạng thái relay tại PA4.
+        \\ \hline
+        GPIOB &
+        Mô phỏng thao tác nút nhấn.
+        \\ \hline
+        USART2 &
+        Theo dõi bản tin và gửi lệnh UART.
+        \\ \hline
+    \end{tabular}
+\end{table}
+
+Các mô hình ngoại vi chỉ mô phỏng
+những hành vi cần thiết cho chương
+trình, không phản ánh đầy đủ đặc
+tính vật lý của vi điều khiển.
+
+
+\subsection{Quy trình mô phỏng}
+
+Firmware được biên dịch trên STM32CubeIDE
+để tạo file thực thi phục vụ quá trình
+mô phỏng trên Renode.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+        {hinh/hercules_build.png}
+    \caption{Kết quả biên dịch firmware trên STM32CubeIDE}
+    \label{fig:firmware_build}
+\end{figure}
+
+Theo kết quả biên dịch được ghi nhận,
+chương trình không có lỗi và cảnh báo,
+đồng thời tạo thành công file
+\texttt{SmartIrrigation.elf}.
+
+Firmware được biên dịch bằng Makefile:
+
+\begin{verbatim}
+cd firmware/SmartIrrigation
+make
+renode -e "i @irrigation.resc"
+\end{verbatim}
+
+Giá trị ADC được thay đổi thông qua
+thanh ghi kiểm thử riêng của mô hình
+Renode tại địa chỉ 0x400127FC.
+
+Ví dụ, thiết lập ADC bằng 2500:
+
+\begin{verbatim}
+sysbus WriteDoubleWord 0x400127FC 2500
+\end{verbatim}
+
+Độ ẩm tương ứng:
+
+\begin{equation}
+    H=\frac{3164-2500}{1588}\times100
+    \approx41,81\%
+\end{equation}
+
+Do sử dụng phép chia số nguyên,
+firmware nhận giá trị độ ẩm 41\%.
+
+Trạng thái relay được quan sát bằng
+lệnh:
+
+\begin{verbatim}
+sysbus.gpioPortA.relay State
+\end{verbatim}
+
+Giá trị True tương ứng với lệnh
+bật bơm, False tương ứng với lệnh
+tắt bơm.
+
+Các bản tin UART được theo dõi bằng
+USART2 analyzer.
+
+
+\section{KẾT QUẢ KIỂM THỬ RENODE}
+
+\subsection{Kết quả phiên bản firmware trước}
+
+Theo báo cáo mô phỏng ngày 17/11/2026,
+firmware tại commit 2958e75 đạt 10/10
+trường hợp kiểm thử.
+
+Các nội dung kiểm thử bao gồm đọc ADC,
+điều khiển tự động, điều chỉnh ngưỡng,
+chuyển chế độ và điều khiển thủ công
+\cite{renodereport}.
+
+Kết quả này thuộc phiên bản firmware
+trước khi cập nhật đầy đủ FSM,
+Hysteresis và chức năng nhận lệnh UART.
+
+
+\subsection{Kiểm thử firmware cập nhật}
+
+Nhóm xây dựng script kiểm thử gồm
+13 trường hợp từ T1 đến T13.
+
+Lệnh thực hiện:
+
+\begin{verbatim}
+renode --console --disable-gui \
+    -e "include @test_irrigation.resc"
+\end{verbatim}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Kịch bản kiểm thử firmware cập nhật}
+    \label{tab:renode_tests}
+    \small
+    \begin{tabular}{|c|p{0.29\linewidth}|p{0.40\linewidth}|c|}
+        \hline
+        \textbf{Mã} &
+        \textbf{Đầu vào} &
+        \textbf{Kết quả mong đợi} &
+        \textbf{Bơm} \\ \hline
+        T1 & ADC 2500 &
+        IDLE sang AUTO, độ ẩm 41\%. & ON \\ \hline
+        T2 & ADC 1300 &
+        Độ ẩm 100\%. & OFF \\ \hline
+        T3 & ADC 2370 &
+        Độ ẩm 50\%, bật bơm. & ON \\ \hline
+        T4 & ADC 2211 &
+        Độ ẩm 60\%, giữ ON. & ON \\ \hline
+        T5 & ADC 2052 &
+        Độ ẩm 70\%, tắt bơm. & OFF \\ \hline
+        T6 & ADC 2211 &
+        Độ ẩm 60\%, giữ OFF. & OFF \\ \hline
+        T7 & ADC 2370 rồi 4000 &
+        Bật lại bơm trước khi gây lỗi,
+        chuyển sang ERROR. & OFF \\ \hline
+        T8 & ADC 2370 &
+        Phục hồi AUTO, độ ẩm 50\%. & ON \\ \hline
+        T9 & Nhấn MODE &
+        Chuyển sang MANUAL. & OFF \\ \hline
+        T10 & Nhấn PUMP &
+        Bật bơm MANUAL. & ON \\ \hline
+        T11 & UART gửi m &
+        Chuyển về AUTO. & ON \\ \hline
+        T12 & UART gửi m &
+        Chuyển sang MANUAL. & OFF \\ \hline
+        T13 & UART gửi p &
+        Bật bơm MANUAL. & ON \\ \hline
+    \end{tabular}
+\end{table}
+
+Theo README của repository, nhóm ghi nhận
+13/13 trường hợp kiểm thử đạt yêu cầu
+\cite{repository}.
+
+Script tự động thiết lập điều kiện
+kiểm thử và in trạng thái relay.
+Việc xác nhận kết quả vẫn cần đối chiếu
+với đầu ra mong đợi.
+
+
+\subsection{Đánh giá thuật toán Hysteresis}
+
+Với ngưỡng cài đặt bằng 60\%, hai
+ngưỡng điều khiển tương ứng là:
+
+\begin{equation}
+    H_{\mathrm{ON}}=55\%,
+    \qquad
+    H_{\mathrm{OFF}}=65\%
+\end{equation}
+
+Các trường hợp T3 đến T6 kiểm tra
+khả năng giữ trạng thái bơm trong
+vùng Hysteresis.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{tikzpicture}[font=\small,>=latex]
+
+    \fill[orange!15] (0,1.5) rectangle (10,2.5);
+
+    \draw[->] (0,0)--(10.5,0);
+    \draw[->] (0,0)--(0,3.5);
+    \node[above] at (0,3.5) {Độ ẩm (\%)};
+
+    \foreach \y/\v in {1/50,2/60,3/70}{
+        \draw[gray!40,dashed] (0,\y)--(10,\y);
+        \node[left] at (0,\y) {\v};
+    }
+
+    \draw[green!60!black,dashed] (0,1.5)--(10,1.5);
+    \draw[red!70!black,dashed] (0,2.5)--(10,2.5);
+    \node[right] at (10,1.5) {55};
+    \node[right] at (10,2.5) {65};
+
+    \draw[blue,thick]
+        (1.5,1)--(3.8,2)--(6.1,3)--(8.4,2);
+
+    \foreach \x/\y in
+        {1.5/1,3.8/2,6.1/3,8.4/2}{
+        \fill[blue] (\x,\y) circle (2pt);
+    }
+
+    \draw[->] (0,-2.8)--(10.5,-2.8);
+    \node[left] at (0,-1.1) {ON};
+    \node[left] at (0,-2.2) {OFF};
+
+    \draw[gray!40,dashed] (0,-1.1)--(10,-1.1);
+    \draw[gray!40,dashed] (0,-2.2)--(10,-2.2);
+
+    \draw[orange!80!black,very thick]
+        (1.5,-1.1)--(6.1,-1.1)
+        --(6.1,-2.2)--(8.4,-2.2);
+
+    \foreach \x/\t in
+        {1.5/T3,3.8/T4,6.1/T5,8.4/T6}{
+        \draw[gray,dotted] (\x,0)--(\x,-2.8);
+        \node[below] at (\x,-2.8) {\t};
+    }
+
+    \end{tikzpicture}
+    \caption{Đáp ứng mong đợi của Hysteresis}
+    \label{fig:renode_hysteresis}
+\end{figure}
+
+Tại T4 và T6, độ ẩm đều bằng 60\%
+nhưng trạng thái bơm khác nhau do
+phụ thuộc vào trạng thái trước đó.
+
+Hình trên minh họa kịch bản kiểm thử,
+không phải dạng sóng đo trên phần
+cứng thực tế.
+
+
+\subsection{Đánh giá phát hiện lỗi và giao tiếp UART}
+
+Trước T7, script thiết lập ADC bằng
+2370 và chờ 1,5 giây mô phỏng nhằm
+đưa máy bơm về trạng thái ON.
+
+Sau đó ADC được tăng lên 4000,
+vượt giới hạn hợp lệ 3464.
+Kết quả mong đợi là hệ thống
+chuyển sang ERROR và tắt máy bơm.
+
+Tại T8, ADC trở về 2370. Hệ thống
+phục hồi AUTO và bật bơm theo
+thuật toán Hysteresis.
+
+Các trường hợp T9 đến T13 kiểm tra
+chuyển đổi chế độ, điều khiển bơm
+bằng nút nhấn và lệnh UART.
+
+Kết quả ghi nhận phù hợp với các
+chức năng chính của FSM, tuy nhiên
+chưa bao phủ mọi trường hợp lỗi
+và tình huống phát sinh sự kiện
+liên tục.
+
+
+\subsection{Kiểm thử giao tiếp UART bằng Hercules}
+
+Bên cạnh các kịch bản kiểm thử trên Renode,
+nhóm sử dụng phần mềm Hercules để theo dõi
+bản tin trạng thái và gửi các lệnh điều khiển
+đến firmware STM32 đang được mô phỏng.
+
+Thông qua giao diện TCP Client của Hercules,
+người sử dụng có thể quan sát các thông số
+độ ẩm đất, ngưỡng cài đặt, chế độ hoạt động
+và trạng thái điều khiển máy bơm.
+
+Các lệnh được sử dụng trong quá trình
+kiểm thử bao gồm:
+
+\begin{itemize}
+    \item \texttt{m}: chuyển đổi chế độ hoạt động.
+    \item \texttt{p}: điều khiển bơm trong MANUAL.
+    \item \texttt{+}: tăng ngưỡng độ ẩm.
+    \item \texttt{-}: giảm ngưỡng độ ẩm.
+\end{itemize}
+
+\subsubsection{Kiểm thử chuyển chế độ và điều khiển bơm}
+
+Ban đầu, hệ thống hoạt động ở chế độ AUTO
+với độ ẩm đất bằng 41\%, ngưỡng cài đặt
+bằng 60\% và máy bơm ở trạng thái ON.
+
+Sau khi gửi lệnh m, hệ thống chuyển
+sang MANUAL và tắt máy bơm.
+
+Lệnh p được sử dụng để bật hoặc tắt
+máy bơm mà không làm thay đổi chế độ
+hoạt động.
+
+\mokxipair
+    {hercules_m_manual.png}
+    {Chuyển sang MANUAL}
+    {hercules_p_on.png}
+    {Bật bơm bằng lệnh p}
+    {Kiểm thử chuyển chế độ và điều khiển bơm qua Hercules}
+
+\subsubsection{Kiểm thử thay đổi ngưỡng độ ẩm}
+
+Trong chế độ MANUAL, khi gửi lệnh +,
+ngưỡng độ ẩm tăng từ 60\% lên 65\%.
+
+Khi gửi lệnh -, ngưỡng độ ẩm giảm
+từ 65\% về 60\%.
+
+Chế độ hoạt động và trạng thái máy
+bơm không thay đổi trong hai thao tác.
+
+\mokxipair
+    {hercules_set_up.png}
+    {Tăng ngưỡng lên 65\%}
+    {hercules_set_down.png}
+    {Giảm ngưỡng về 60\%}
+    {Kiểm thử điều chỉnh ngưỡng độ ẩm qua UART}
+
+Kết quả ghi nhận phù hợp với bước
+thay đổi ngưỡng bằng 5 điểm phần
+trăm được thiết lập trong firmware.
+
+\subsubsection{Kiểm thử điều kiện điều khiển trong AUTO}
+
+Sau khi gửi lệnh m, hệ thống chuyển
+từ MANUAL trở về AUTO.
+
+Với độ ẩm đất bằng 41\% và ngưỡng
+cài đặt bằng 60\%, máy bơm được
+bật theo thuật toán Hysteresis.
+
+Khi tiếp tục gửi lệnh p trong AUTO,
+trạng thái máy bơm không thay đổi.
+
+\mokxipair
+    {hercules_m_auto.png}
+    {Chuyển về AUTO}
+    {hercules_p_auto.png}
+    {Gửi lệnh p trong AUTO}
+    {Kiểm thử điều kiện điều khiển bơm trong AUTO}
+
+Kết quả cho thấy lệnh điều khiển
+máy bơm thủ công chỉ có tác dụng
+khi hệ thống hoạt động ở chế độ
+MANUAL.
+
+\subsubsection{Tổng hợp kết quả kiểm thử}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Kết quả kiểm thử UART bằng Hercules}
+    \label{tab:hercules_results}
+    \small
+    \begin{tabular}{|c|c|p{0.53\linewidth}|c|}
+        \hline
+        \textbf{STT} &
+        \textbf{Lệnh} &
+        \textbf{Kết quả ghi nhận} &
+        \textbf{Đánh giá} \\ \hline
+
+        1 & m &
+        AUTO sang MANUAL, bơm OFF.
+        & Đạt \\ \hline
+
+        2 & p &
+        Bật bơm trong MANUAL.
+        & Đạt \\ \hline
+
+        3 & p &
+        Tắt bơm trong MANUAL.
+        & Đạt \\ \hline
+
+        4 & + &
+        SET tăng từ 60\% lên 65\%.
+        & Đạt \\ \hline
+
+        5 & - &
+        SET giảm từ 65\% về 60\%.
+        & Đạt \\ \hline
+
+        6 & m &
+        MANUAL sang AUTO, bơm ON.
+        & Đạt \\ \hline
+
+        7 & p &
+        Không thay đổi trạng thái bơm trong AUTO.
+        & Đạt \\ \hline
+    \end{tabular}
+\end{table}
+
+Theo tài liệu kiểm thử của nhóm,
+cả bảy thao tác đều cho kết quả
+phù hợp với yêu cầu chức năng
+\cite{herculesreport}.
+
+Các kết quả trên minh họa khả năng
+truyền nhận dữ liệu, xử lý sự kiện
+UART, thay đổi thông số và chuyển
+trạng thái của firmware.
+
+Tuy nhiên, đây là kết quả kiểm thử
+trên môi trường mô phỏng Renode,
+chưa phải kết quả giao tiếp UART
+trên sản phẩm vật lý.
+
+\section{ĐÁNH GIÁ TÀI NGUYÊN FIRMWARE}
+
+Theo báo cáo mô phỏng ngày 17/11/2026,
+phiên bản firmware tại commit 2958e75
+có mức sử dụng bộ nhớ như sau:
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Mức sử dụng bộ nhớ firmware}
+    \small
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Bộ nhớ} &
+        \textbf{Đã dùng} &
+        \textbf{Dung lượng} &
+        \textbf{Tỷ lệ} \\ \hline
+        Flash & 22028 B & 64 KB & 33,61\% \\ \hline
+        RAM & 11816 B & 20 KB & 57,70\% \\ \hline
+    \end{tabular}
+\end{table}
+
+Tỷ lệ sử dụng tài nguyên được tính
+bằng dung lượng sử dụng chia cho
+dung lượng bộ nhớ danh định.
+
+Kết quả cho thấy phiên bản đã đo
+nằm trong giới hạn bộ nhớ của
+STM32F103C8T6.
+
+Đây chưa phải số liệu của firmware
+cập nhật. Cần biên dịch lại để
+xác định mức sử dụng hiện tại
+\cite{renodereport}.
+
+Chưa có đầy đủ số liệu về tải CPU,
+mức sử dụng stack thực tế và thời
+gian đáp ứng trong trường hợp
+xấu nhất.
+
+
+\section{SO SÁNH VÀ ĐÁNH GIÁ MÔ PHỎNG}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{So sánh Mokxi và Renode}
+    \small
+    \begin{tabular}{|p{0.25\linewidth}|
+                    p{0.29\linewidth}|
+                    p{0.31\linewidth}|}
+        \hline
+        \textbf{Tiêu chí} &
+        \textbf{Mokxi} &
+        \textbf{Renode} \\ \hline
+        Chương trình & Arduino sketch & STM32 HAL \\ \hline
+        Kiến trúc & Super-loop & FreeRTOS \\ \hline
+        FSM & Hai chế độ & Bốn trạng thái \\ \hline
+        Hysteresis & Không & $\pm5$ điểm phần trăm \\ \hline
+        Bước chỉnh ngưỡng & 1 điểm phần trăm &
+        5 điểm phần trăm \\ \hline
+        Khoảng ngưỡng & 0--100\% & 10--90\% \\ \hline
+        LCD & Hiển thị trực quan &
+        Chưa có mô hình LCD \\ \hline
+        Máy bơm & Linh kiện mô phỏng & Relay ảo \\ \hline
+        UART & Truyền trạng thái & Truyền và nhận lệnh \\ \hline
+        Mutex & Không & Có \\ \hline
+    \end{tabular}
+\end{table}
+
+Mokxi hỗ trợ đánh giá trực quan nguyên lý
+hoạt động và giao diện người sử dụng.
+
+Renode hỗ trợ kiểm thử firmware thực thi,
+FSM, Hysteresis và các tác vụ FreeRTOS.
+
+Hai môi trường sử dụng chương trình có
+sự khác biệt, do đó kết quả cần được
+đánh giá riêng.
+
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Tổng hợp kết quả mô phỏng}
+    \small
+    \begin{tabular}{|p{0.44\linewidth}|p{0.44\linewidth}|}
+        \hline
+        \textbf{Nội dung} &
+        \textbf{Kết quả} \\ \hline
+
+        Mokxi &
+        14/14 bước quan sát phù hợp. \\ \hline
+
+        Renode phiên bản trước &
+        10/10 theo báo cáo nhóm. \\ \hline
+
+        Renode firmware cập nhật &
+        13/13 theo README. \\ \hline
+
+        Kiểm thử UART bằng Hercules &
+        7/7 thao tác phù hợp. \\ \hline
+
+        Sản phẩm thực tế &
+        Đang thi công. \\ \hline
+    \end{tabular}
+\end{table}
+
+
+Các kết quả mô phỏng chưa phản ánh
+đầy đủ nhiễu, sai số cảm biến và
+đặc tính vật lý của máy bơm.
+
+Vì vậy, cần kiểm thử sản phẩm thực tế
+trước khi đánh giá toàn diện độ ổn
+định và khả năng ứng dụng.
+
+
+% ==================================================
+% 5.8. SẢN PHẨM THỰC TẾ
+% ==================================================
+
+\IfFileExists{sanpham.tex}{
+    \clearpage
+    \input{sanpham}
+}{
+    \section{THI CÔNG VÀ KIỂM THỬ SẢN PHẨM THỰC TẾ}
+
+    Nhóm đang tiến hành thi công sản phẩm.
+    Kết quả lắp ráp và kiểm thử sẽ được
+    bổ sung sau khi hoàn thành.
+}
