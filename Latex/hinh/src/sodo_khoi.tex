@@ -1,0 +1,28 @@
+% Dung: tectonic sodo_khoi.tex && pdftoppm -r 400 -png -singlefile sodo_khoi.pdf ../sodo_khoi
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Liberation Sans}
+\begin{document}
+\begin{tikzpicture}[>=latex, thick,
+  b/.style={draw,rounded corners=3pt,align=center,minimum width=3.1cm,minimum height=1.2cm},
+  ip/.style={b,fill=violet!15}, op/.style={b,fill=green!18}, pw/.style={b,fill=red!15},
+  l/.style={font=\footnotesize,above,align=center}]
+  \node[b,fill=yellow!40,minimum height=5.6cm] (m) at (0,0) {\textbf{STM32F103C8T6}\\Blue Pill};
+  \node[ip] (s) at (-5.4,1.8) {Cảm biến độ ẩm đất\\MH-Sensor-Series};
+  \node[ip] (k) at (-5.4,-1.8) {4 nút nhấn\\MODE, UP,\\DOWN, PUMP};
+  \node[op] (lcd) at (5.4,1.8) {LCD 16x2\\module HW-061};
+  \node[op] (r) at (5.4,-0.4) {Module relay 5 V};
+  \node[op] (q) at (5.4,-2.8) {Máy bơm DC};
+  \node[pw] (v) at (9.4,-0.4) {Nguồn bơm\\riêng};
+  \node[pw] (p) at (0,4.4) {Khối nguồn\\5 V và 3,3 V};
+  \node[op] (pc) at (0,-4.8) {Máy tính};
+  \draw[->] (s) -- node[l] {ADC\\PA0} (m.west|-s);
+  \draw[->] (k) -- node[l] {GPIO\\PB5--PB8} (m.west|-k);
+  \draw[->] (m.east|-lcd) -- node[l] {I\textsuperscript{2}C2\\PB10/11} (lcd);
+  \draw[->] (m.east|-r) -- node[l] {GPIO\\PA4} (r);
+  \draw[->] (r) -- (q);
+  \draw[->] (v) -- (r);
+  \draw[->] (p) -- (m);
+  \draw[<->] (m) -- node[font=\footnotesize,right] {USB CDC (PA11/PA12)} (pc);
+\end{tikzpicture}
+\end{document}

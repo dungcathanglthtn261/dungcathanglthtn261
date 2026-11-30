@@ -34,9 +34,6 @@ LCD1602 + module I\textsuperscript{2}C KVSUN HW-061 (PCF8574) & 1 & Hiển thị
 Module relay 5 V (kích mức cao) & 1 & Đóng ngắt nguồn của máy bơm qua tiếp điểm COM/NO. \\ \hline
 Máy bơm DC & 1 & Cấp nước cho cây trồng. \\ \hline
 Nút nhấn & 4 & Thiết lập chế độ, ngưỡng và trạng thái bơm. \\ \hline
-Tụ 100 nF & 2 & Lọc nguồn 3,3 V và lọc nhiễu tín hiệu cảm biến. \\ \hline
-Tụ 100 $\mu$F & 1 & Hỗ trợ ổn định nguồn 5 V. \\ \hline
-Diode 1N4007 & 1 & Hạn chế xung điện áp ngược từ động cơ DC. \\ \hline
 \end{tabular}
 \end{table}
 
@@ -46,13 +43,13 @@ Board Blue Pill được lựa chọn vì có đủ tài nguyên ADC, GPIO, I\te
 
 \subsection{Khối nguồn}
 
-Đầu nối J1 tiếp nhận nguồn 5 V cho mạch điều khiển. Board Blue Pill cung cấp đường nguồn 3,3 V cho cảm biến. Tụ 100 $\mu$F trên đường 5 V và tụ 100 nF trên đường 3,3 V được bố trí để hỗ trợ ổn định nguồn. Theo sơ đồ, LCD I\textsuperscript{2}C và module relay sử dụng nguồn 5 V, còn máy bơm có đầu nối nguồn riêng J2 (VPUMP), với GND chung của hệ thống.
+Đầu nối J1 tiếp nhận nguồn 5 V cho mạch điều khiển. Board Blue Pill cung cấp đường nguồn 3,3 V cho cảm biến. Theo sơ đồ, LCD I\textsuperscript{2}C và module relay sử dụng nguồn 5 V, còn máy bơm có đầu nối nguồn riêng J2 (VPUMP), với GND chung của hệ thống.
 
 Điện áp và khả năng cấp dòng của nguồn bơm cần được lựa chọn theo thông số của máy bơm thực tế.
 
 \subsection{Khối cảm biến độ ẩm đất}
 
-Đầu dò 2 chân nối vào module MH-Sensor-Series (IC so sánh LM393), sau đó kết nối với mạch qua header 4 chân \texttt{J4} (\texttt{VCC}=3,3 V, \texttt{GND}, \texttt{DO} để trống, \texttt{AO} $\rightarrow$ \texttt{PA0}). Tín hiệu \texttt{SOIL\_ADC} được đưa vào kênh \texttt{ADC1\_IN0} của STM32. Tụ 100 nF mắc từ đường tín hiệu đến GND hỗ trợ giảm nhiễu cao tần. Phần mềm tiếp tục lọc bằng trung bình 8 mẫu ADC liên tiếp và quy đổi sang độ ẩm theo hai điểm hiệu chuẩn.
+Đầu dò 2 chân nối vào module MH-Sensor-Series (IC so sánh LM393), sau đó kết nối với mạch qua header 4 chân \texttt{J4} (\texttt{VCC}=3,3 V, \texttt{GND}, \texttt{DO} để trống, \texttt{AO} $\rightarrow$ \texttt{PA0}). Tín hiệu \texttt{SOIL\_ADC} được đưa vào kênh \texttt{ADC1\_IN0} của STM32. Phần mềm lọc nhiễu bằng trung bình 8 mẫu ADC liên tiếp và quy đổi sang độ ẩm theo hai điểm hiệu chuẩn.
 
 \subsection{Khối xử lý trung tâm}
 
@@ -68,7 +65,7 @@ LCD1602 sử dụng module chuyển đổi I\textsuperscript{2}C KVSUN HW-061 (I
 
 \subsection{Khối điều khiển relay và máy bơm}
 
-Module relay 5 V được thiết kế gắn ngoài PCB. Đầu nối \texttt{J7} cung cấp tín hiệu điều khiển \texttt{RELAY\_IN}, nguồn 5 V và GND cho module. Chân \texttt{PA4} của STM32 điều khiển relay theo nguyên tắc kích mức \textbf{cao} (Active-High: \texttt{HIGH} = bật bơm, \texttt{LOW} = tắt bơm). Đầu nối \texttt{J8} nối với tiếp điểm COM/NO của relay, còn đầu nối bơm kết nối đến máy bơm. Diode D1 (1N4007) được mắc song song ngược với tải DC nhằm hạn chế xung điện áp ngược khi ngắt dòng qua động cơ. Khi khởi tạo GPIO trước khi FreeRTOS chạy, firmware đặt \texttt{PA4} ở mức \texttt{LOW} để đảm bảo bơm luôn tắt.
+Module relay 5 V được thiết kế gắn ngoài PCB. Đầu nối \texttt{J7} cung cấp tín hiệu điều khiển \texttt{RELAY\_IN}, nguồn 5 V và GND cho module. Chân \texttt{PA4} của STM32 điều khiển relay theo nguyên tắc kích mức \textbf{cao} (Active-High: \texttt{HIGH} = bật bơm, \texttt{LOW} = tắt bơm). Đầu nối \texttt{J8} nối với tiếp điểm COM/NO của relay, còn đầu nối bơm kết nối đến máy bơm. Khi khởi tạo GPIO trước khi FreeRTOS chạy, firmware đặt \texttt{PA4} ở mức \texttt{LOW} để đảm bảo bơm luôn tắt.
 
 \subsection{Khối giao tiếp máy tính (USB CDC)}
 
