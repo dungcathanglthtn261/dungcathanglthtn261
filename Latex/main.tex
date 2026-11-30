@@ -68,7 +68,7 @@ thiết lập bởi người sử dụng.
 
 Bên cạnh chức năng tưới tự động, hệ thống còn hỗ trợ
 chế độ điều khiển thủ công, hiển thị thông tin trên
-màn hình LCD và giao tiếp với máy tính thông qua UART.
+màn hình LCD và giao tiếp với máy tính thông qua USB CDC.
 Hệ điều hành FreeRTOS được sử dụng nhằm tổ chức chương
 trình thành các tác vụ độc lập, nâng cao tính mô-đun
 và khả năng quản lý hoạt động của hệ thống.
@@ -113,7 +113,7 @@ và kiểm thử một hệ thống nhúng hoàn chỉnh.
 
     \item Sử dụng FreeRTOS để tổ chức chương trình
     thành các tác vụ đọc cảm biến, xử lý nút nhấn,
-    điều khiển, hiển thị và giao tiếp UART.
+    điều khiển, hiển thị và giao tiếp USB CDC.
 
     \item Sử dụng Mutex để bảo vệ dữ liệu dùng chung
     giữa các tác vụ.
@@ -241,7 +241,7 @@ cổng COM ảo này.
 
 \begin{table}[!htbp]
     \centering
-    \caption{Các lệnh điều khiển qua UART}
+    \caption{Các lệnh điều khiển qua USB CDC}
     \label{tab:lenh_uart}
     \begin{tabular}{|c|p{10cm}|}
         \hline
@@ -731,7 +731,7 @@ biến được định nghĩa tại mô-đun khác.
 
 Trong đề tài, mã nguồn được chia thành các
 mô-đun đọc cảm biến, xử lý nút nhấn, điều
-khiển tưới cây, relay, LCD và UART.
+khiển tưới cây, relay, LCD và USB CDC.
 
 Cấu trúc chi tiết của từng mô-đun sẽ
 được trình bày trong Chương 4.

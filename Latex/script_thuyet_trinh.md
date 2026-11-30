@@ -39,7 +39,7 @@
 > Phạm vi thực hiện gồm thiết kế schematic/PCB trên KiCad, lập trình firmware C với STM32 HAL và FreeRTOS, và kiểm thử trên Mokxi và Renode."
 
 ### Slide 5 — Sơ đồ khối & Lựa chọn linh kiện
-> *(Chỉ vào sơ đồ khối bên trái)* "Trên slide là sơ đồ khối tổng quát với STM32F103C8T6 làm trung tâm. Đầu vào gồm cảm biến độ ẩm đất MH-Sensor-Series, đưa ngõ AO vào ADC, cùng 4 nút nhấn MODE, UP, DOWN, PUMP. Đầu ra gồm LCD1602 giao tiếp I2C qua mạch HW-061 và module relay 5V đóng/ngắt máy bơm DC, có diode 1N4007 chống xung điện áp ngược và các tụ 100nF/100µF lọc nhiễu, ổn định nguồn."
+> *(Chỉ vào sơ đồ khối bên trái)* "Trên slide là sơ đồ khối tổng quát với STM32F103C8T6 làm trung tâm. Đầu vào gồm cảm biến độ ẩm đất MH-Sensor-Series, đưa ngõ AO vào ADC, cùng 4 nút nhấn MODE, UP, DOWN, PUMP. Đầu ra gồm LCD1602 giao tiếp I2C qua mạch HW-061 và module relay 5V đóng/ngắt máy bơm DC."
 
 ### Slide 6 — Sơ đồ nguyên lý & Phân bố chân STM32
 > "Nhóm sử dụng KiCad để vẽ sơ đồ nguyên lý. Các chân chính được phân bố như bảng bên phải: PA0 đọc ADC cảm biến; PA4 điều khiển relay, kích mức cao; PA11/PA12 cho USB CDC; PB10/PB11 là I2C2 nối LCD; PB5–PB8 cho 4 nút nhấn kéo lên nội; PA13/PA14 để nạp và debug. Máy tính giao tiếp qua cổng USB-C nên PA2/PA3 để trống. Sơ đồ nguyên lý đã kiểm tra ERC đạt **0 lỗi**."
