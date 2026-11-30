@@ -1,6 +1,7 @@
 #include "irrigation_control.h"
 #include "app_config.h"
 #include "relay_pump.h"
+#include "main.h"
 
 #define SETPOINT_STEP  5U
 #define SETPOINT_MIN   10U
@@ -20,10 +21,21 @@ void irrigation_control_init(system_data_t *data)
 {
     relay_pump_init();
     enter_state(data, MODE_IDLE);
+#if !SOIL_SENSOR_CALIBRATED
+    soil_calibration_init(&data->calibration);
+#endif
 }
 
 void irrigation_control_handle_button(system_data_t *data, button_id_t button)
 {
+#if !SOIL_SENSOR_CALIBRATED
+    /* Control la task duy nhat ra lenh relay; MODE/PUMP/UART khong vuot khoa. */
+    enter_state(data, MODE_IDLE);
+    if (button == BUTTON_UP)
+    {
+        soil_calibration_start(&data->calibration, HAL_GetTick());
+    }
+#else
     switch (button)
     {
     case BUTTON_MODE:
@@ -42,10 +54,15 @@ void irrigation_control_handle_button(system_data_t *data, button_id_t button)
     default:
         break;
     }
+#endif
 }
 
 void irrigation_control_update(system_data_t *data)
 {
+#if !SOIL_SENSOR_CALIBRATED
+    enter_state(data, MODE_IDLE);
+    soil_calibration_update(&data->calibration, HAL_GetTick());
+#else
     switch (data->mode)
     {
     case MODE_IDLE:
@@ -76,5 +93,6 @@ void irrigation_control_update(system_data_t *data)
     default:
         break;                          /* bom do nguoi dung bat/tat */
     }
+#endif
     relay_pump_set(data->pump_on);
 }

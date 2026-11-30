@@ -13,7 +13,7 @@
 /* Khoi tao bom o trang thai OFF. */
 void relay_pump_init(void);
 
-/* on = true: PA4 LOW; on = false: PA4 HIGH. */
+/* Relay kich muc cao: on = true: PA4 HIGH; on = false: PA4 LOW. */
 void relay_pump_set(bool on);
 
 bool relay_pump_is_on(void);

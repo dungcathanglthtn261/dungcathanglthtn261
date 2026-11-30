@@ -5,6 +5,20 @@ Thiết bị đo độ ẩm đất và tự động tưới cây, dùng **STM32F
 
 Nhóm: Dũng · Ca · Thắng
 
+## Bản lắp phần cứng MH + LCD I²C
+
+Nhánh `hardware/lcd-i2c-mh-sensor` dùng LCD 1602A với backpack PCF8574/PCF8574A
+trên **PB10=SCL, PB11=SDA (I²C2, 100 kHz)**; cảm biến MH lấy AO vào PA0.
+[Bảng đấu nối, cấp nguồn và hiệu chuẩn](docs/lap-mach-MH-LCD-I2C.md).
+Mặc định `SOIL_SENSOR_CALIBRATED=0`: **bơm luôn OFF**, PUMP không bật được bơm.
+Nhấn UP để chờ ổn định 20 giây rồi thu 60 mẫu ADC mới, mỗi giây một mẫu.
+LCD hiện ADC/tiến độ và luân phiên MIN/MAX/AVG/MED; UP đo lại. Firmware không tự
+ghi đè `SOIL_ADC_DRY`/`SOIL_ADC_WET`. Xem kết quả, nhập hai mốc rồi đặt cờ 1
+trong `app_config.h` để dùng AUTO/MANUAL và các nút tưới như phần dưới.
+Relay thực tế kích mức cao: **PA4 HIGH = bật, LOW = tắt**, khởi tạo LOW.
+Các phần mô tả LCD song song, mẫu UART và test Renode bên dưới là của bản `main`
+trước khi đổi phần cứng; PCB KiCad cũ chưa được đổi sang LCD I²C.
+
 ![PCB mặt trên](hardware/images/pcb_top.png)
 
 ## Chức năng
@@ -33,7 +47,7 @@ simulation/mokxi/    diagram.json (định dạng Wokwi) + sketch.ino để mô 
 |---|---|---|
 | Cảm biến độ ẩm | PA0 (ADC1_IN0) | Đầu dò 2 chân → module MH-Sensor-Series (LM393) → header 4 chân J4 (VCC=3V3, GND, DO để trống, AO→PA0) |
 | Giao tiếp PC (USB CDC) | Cổng USB-C trên Blue Pill (PA11/PA12) | Virtual COM Port qua USB tích hợp (PA2/PA3 để trống; cần bật USB CDC trong firmware) |
-| Relay | PA4 | Module relay 5V, kích mức **cao** (HIGH = bật bơm, LOW = tắt bơm) |
+| Relay | PA4 | Module relay 5V, kích mức **cao** (HIGH = bật bơm, LOW = tắt bơm, khởi tạo LOW; NO–COM) |
 | LCD 16x2 I²C | PB10 (I2C2_SCL), PB11 (I2C2_SDA) | Module KVSUN HW-061 (PCF8574) cấp 5V, nối thẳng 4 dây tới header `J6` (`GND, VCC, SDA, SCL`; PB10/PB11 là chân 5V-tolerant, open-drain) |
 | Nút MODE / UP / DOWN / PUMP | PB5 / PB6 / PB7 / PB8 | Pull-up nội, nhấn = LOW, chống dội phần mềm |
 | Nạp / debug | Header SWD trên Blue Pill | SWDIO=PA13, SWCLK=PA14, GND (tùy chọn NRST); PA13/PA14 không có trên 2 hàng chân bên hông |
@@ -69,6 +83,9 @@ Hằng số `ADC_DRY` / `ADC_WET` trong code phải hiệu chuẩn lại trên m
 ### Firmware FreeRTOS trên Renode
 
 Cần: `arm-none-eabi-gcc`, `make`, Renode (đã thử với v1.17). Không cần CubeIDE: `Makefile` build thẳng code CubeMX đã sinh trong repo.
+Các kịch bản Renode dưới đây dùng cờ 1 và mốc ADC cũ 3164/1576. Khi kiểm tra lại,
+build vào thư mục riêng và trỏ script tới ELF đó; relay mô phỏng nay cùng cực tính
+kích mức cao. Bản I²C chưa mô phỏng LCD trên Renode.
 
 #### 1. Build và mở mô phỏng
 

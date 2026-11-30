@@ -22,6 +22,7 @@
 #include "stm32f1xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "app_diagnostics.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -51,7 +52,14 @@
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
+static void record_fault(void)
+{
+  g_app_diag.fault_exception = __get_IPSR();
+  g_app_diag.cfsr = SCB->CFSR;
+  g_app_diag.hfsr = SCB->HFSR;
+  g_app_diag.bfar = SCB->BFAR;
+  g_app_diag.mmfar = SCB->MMFAR;
+}
 /* USER CODE END 0 */
 
 /* External variables --------------------------------------------------------*/
@@ -86,7 +94,7 @@ void NMI_Handler(void)
 void HardFault_Handler(void)
 {
   /* USER CODE BEGIN HardFault_IRQn 0 */
-
+  record_fault();
   /* USER CODE END HardFault_IRQn 0 */
   while (1)
   {
@@ -101,7 +109,7 @@ void HardFault_Handler(void)
 void MemManage_Handler(void)
 {
   /* USER CODE BEGIN MemoryManagement_IRQn 0 */
-
+  record_fault();
   /* USER CODE END MemoryManagement_IRQn 0 */
   while (1)
   {
@@ -116,7 +124,7 @@ void MemManage_Handler(void)
 void BusFault_Handler(void)
 {
   /* USER CODE BEGIN BusFault_IRQn 0 */
-
+  record_fault();
   /* USER CODE END BusFault_IRQn 0 */
   while (1)
   {
@@ -131,7 +139,7 @@ void BusFault_Handler(void)
 void UsageFault_Handler(void)
 {
   /* USER CODE BEGIN UsageFault_IRQn 0 */
-
+  record_fault();
   /* USER CODE END UsageFault_IRQn 0 */
   while (1)
   {

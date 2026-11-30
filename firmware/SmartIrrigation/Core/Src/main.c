@@ -22,10 +22,12 @@
 #include "adc.h"
 #include "usart.h"
 #include "gpio.h"
+#include "i2c.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "relay_pump.h"
+#include "app_diagnostics.h"
 
 /* USER CODE END Includes */
 
@@ -47,7 +49,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+volatile app_diagnostics_t g_app_diag;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -70,31 +72,36 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+  g_app_diag.boot_stage = APP_BOOT_HAL;
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-  HAL_Init();
+  if (HAL_Init() != HAL_OK) { Error_Handler(); }
 
   /* USER CODE BEGIN Init */
-
+  g_app_diag.boot_stage = APP_BOOT_CLOCK;
   /* USER CODE END Init */
 
   /* Configure the system clock */
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
-
+  g_app_diag.boot_stage = APP_BOOT_GPIO;
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  g_app_diag.boot_stage = APP_BOOT_ADC;
   MX_ADC1_Init();
+  g_app_diag.boot_stage = APP_BOOT_UART;
   MX_USART2_UART_Init();
+  g_app_diag.boot_stage = APP_BOOT_I2C;
+  MX_I2C2_Init();
   /* USER CODE BEGIN 2 */
-  relay_pump_init(); /* PA4 is held high (pump off) before any task can run. */
+  relay_pump_init(); /* PA4 is held low (pump off) before any task can run. */
+  g_app_diag.boot_stage = APP_BOOT_RTOS;
 
   /* USER CODE END 2 */
 
@@ -102,12 +109,14 @@ int main(void)
   MX_FREERTOS_Init();
 
   /* Start scheduler */
+  g_app_diag.boot_stage = APP_BOOT_SCHEDULER;
   osKernelStart();
 
   /* We should never get here as control is now taken by the scheduler */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  Error_Handler(); /* Scheduler tra ve la loi, khong im lang lap vo han. */
   while (1)
   {
     /* USER CODE END WHILE */
@@ -197,6 +206,8 @@ void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
   /* User can add his own implementation to report the HAL error return state */
+  g_app_diag.error_handler = 1U;
+  g_app_diag.error_return_address = (uintptr_t)__builtin_return_address(0);
   __disable_irq();
   while (1)
   {

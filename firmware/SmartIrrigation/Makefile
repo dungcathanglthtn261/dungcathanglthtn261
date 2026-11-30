@@ -59,10 +59,13 @@ Core/Src/adc.c \
 Core/Src/button.c \
 Core/Src/freertos.c \
 Core/Src/gpio.c \
+Core/Src/i2c.c \
+Core/Src/input_events.c \
 Core/Src/irrigation_control.c \
 Core/Src/lcd16x02.c \
 Core/Src/main.c \
 Core/Src/relay_pump.c \
+Core/Src/soil_calibration.c \
 Core/Src/soil_sensor.c \
 Core/Src/stm32f1xx_hal_msp.c \
 Core/Src/stm32f1xx_hal_timebase_tim.c \
@@ -81,6 +84,7 @@ Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_exti.c \
 Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_flash.c \
 Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_flash_ex.c \
 Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_gpio.c \
+Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_i2c.c \
 Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_gpio_ex.c \
 Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_pwr.c \
 Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_rcc.c \
@@ -152,6 +156,8 @@ C_DEFS =  \
 -DUSE_HAL_DRIVER \
 -DSTM32F103xB \
 
+# Vi du: make BUILD_DIR=build/calibrated APP_DEFS=-DSOIL_SENSOR_CALIBRATED=1
+C_DEFS += $(APP_DEFS)
 
 # AS includes
 # Thu muc local truoc, sau do phan cua Ca

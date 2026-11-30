@@ -4,18 +4,16 @@
 #include "app_config.h"
 
 #define SOIL_ADC_TIMEOUT_MS 10U
-/* Ngoai [WET-MARGIN, DRY+MARGIN] coi la cam bien ho mach/chap -> loi. */
-#define SOIL_ADC_MARGIN     300U
+static bool adc_ready;
 
 void soil_sensor_init(void)
 {
-    /* hadc1/channel 0 and PA0 are initialized once by CubeMX in main(). */
+    adc_ready = (HAL_ADCEx_Calibration_Start(&hadc1) == HAL_OK);
 }
 
-bool soil_sensor_read_percent(uint8_t *percent)
+bool soil_sensor_read_raw(uint16_t *raw)
 {
-    if ((percent == NULL) || (hadc1.Instance != ADC1) ||
-        (SOIL_ADC_DRY == SOIL_ADC_WET))
+    if ((raw == NULL) || !adc_ready || (hadc1.Instance != ADC1))
     {
         return false;
     }
@@ -42,8 +40,17 @@ bool soil_sensor_read_percent(uint8_t *percent)
         }
     }
 
-    uint32_t raw = sum / SOIL_AVERAGE_SAMPLES;
-    if ((raw + SOIL_ADC_MARGIN < SOIL_ADC_WET) || (raw > SOIL_ADC_DRY + SOIL_ADC_MARGIN))
+    *raw = (uint16_t)(sum / SOIL_AVERAGE_SAMPLES);
+    return true;
+}
+
+bool soil_sensor_convert_percent(uint16_t raw, uint8_t *percent)
+{
+    const uint32_t low = (SOIL_ADC_DRY < SOIL_ADC_WET) ? SOIL_ADC_DRY : SOIL_ADC_WET;
+    const uint32_t high = (SOIL_ADC_DRY > SOIL_ADC_WET) ? SOIL_ADC_DRY : SOIL_ADC_WET;
+    if (percent == NULL || !SOIL_SENSOR_CALIBRATED || SOIL_ADC_DRY == SOIL_ADC_WET ||
+        SOIL_ADC_DRY > 4095U || SOIL_ADC_WET > 4095U || raw > 4095U ||
+        (uint32_t)raw + SOIL_ADC_MARGIN < low || raw > high + SOIL_ADC_MARGIN)
     {
         return false;
     }
@@ -62,4 +69,10 @@ bool soil_sensor_read_percent(uint8_t *percent)
 
     *percent = (uint8_t)mapped;
     return true;
+}
+
+bool soil_sensor_read_percent(uint8_t *percent)
+{
+    uint16_t raw;
+    return soil_sensor_read_raw(&raw) && soil_sensor_convert_percent(raw, percent);
 }

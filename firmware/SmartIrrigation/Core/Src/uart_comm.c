@@ -1,5 +1,7 @@
 #include "uart_comm.h"
 #include "usart.h"
+#include "app_config.h"
+#include "input_events.h"
 
 #include <stdio.h>
 #include <stddef.h>
@@ -11,9 +13,6 @@ static const char *const MODE_NAME[] = { "AUTO", "MANUAL", "IDLE", "ERROR" };   
 static char tx_buffer[UART_TX_BUFFER_SIZE];
 static volatile bool tx_busy = false;
 static uint8_t rx_byte;
-
-/* Dinh nghia trong freertos.c; task Control xu ly nhu so lan nhan nut. */
-extern volatile uint32_t g_uart_press_count[BUTTON_COUNT];
 
 /* Lenh 1 ky tu: m = MODE, p = PUMP, + = UP, - = DOWN. */
 static void uart_comm_start_rx(void)
@@ -36,14 +35,26 @@ void uart_comm_send_status(const system_data_t *data)
         return;
     }
 
+    char soil_text[8];
+    if (data->sensor_valid)
+    {
+        snprintf(soil_text, sizeof soil_text, "%u%%", (unsigned int)data->soil_percent);
+    }
+    else
+    {
+        snprintf(soil_text, sizeof soil_text, "%s", SOIL_SENSOR_CALIBRATED ? "ERR" : "CALIB");
+    }
     int length = snprintf(
         tx_buffer,
         sizeof(tx_buffer),
-        "SOIL: %u%% | SET: %u%% | MODE: %s | PUMP: %s\r\n",
-        (unsigned int)data->soil_percent,
+        "SOIL:%s ADC:%u ADC_OK:%u SET:%u%% MODE:%s PUMP:%s LCD:0x%02X\r\n",
+        soil_text,
+        (unsigned int)data->soil_raw,
+        (unsigned int)data->adc_valid,
         (unsigned int)data->setpoint_percent,
         MODE_NAME[data->mode],
-        data->pump_on ? "ON" : "OFF"
+        data->pump_on ? "ON" : "OFF",
+        (unsigned int)data->lcd_address
     );
 
     if ((length <= 0) || ((size_t)length >= sizeof(tx_buffer)))
@@ -93,10 +104,10 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 
     switch (rx_byte)
     {
-        case 'm': case 'M': g_uart_press_count[BUTTON_MODE]++; break;
-        case 'p': case 'P': g_uart_press_count[BUTTON_PUMP]++; break;
-        case '+':           g_uart_press_count[BUTTON_UP]++;   break;
-        case '-':           g_uart_press_count[BUTTON_DOWN]++; break;
+        case 'm': case 'M': (void)input_events_post(BUTTON_MODE); break;
+        case 'p': case 'P': (void)input_events_post(BUTTON_PUMP); break;
+        case '+':           (void)input_events_post(BUTTON_UP); break;
+        case '-':           (void)input_events_post(BUTTON_DOWN); break;
         default:                                               break;
     }
     uart_comm_start_rx();

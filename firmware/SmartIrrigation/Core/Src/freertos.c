@@ -33,6 +33,8 @@
 #include "lcd16x02.h"
 #include "uart_comm.h"
 #include "irrigation_control.h"
+#include "input_events.h"
+#include "app_diagnostics.h"
 #include <stdio.h>
 /* USER CODE END Includes */
 
@@ -53,9 +55,6 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
-volatile uint32_t g_button_press_count[BUTTON_COUNT] = {0U};
-/* Lenh UART = nut ao; chi ISR UART (uart_comm.c) ghi, tach rieng de khong tranh ghi voi task Button. */
-volatile uint32_t g_uart_press_count[BUTTON_COUNT] = {0U};
 system_data_t g_system_data =
 {
     .soil_percent = 0U,
@@ -108,7 +107,7 @@ void vApplicationGetIdleTaskMemory( StaticTask_t **ppxIdleTaskTCBBuffer, StackTy
   */
 void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN Init */
-
+  input_events_init();
   /* USER CODE END Init */
   /* Create the mutex(es) */
   /* definition and creation of systemDataMutex */
@@ -116,7 +115,7 @@ void MX_FREERTOS_Init(void) {
   systemDataMutexHandle = osMutexCreate(osMutex(systemDataMutex));
 
   /* USER CODE BEGIN RTOS_MUTEX */
-  /* add mutexes, ... */
+  if (systemDataMutexHandle == NULL) { Error_Handler(); }
   /* USER CODE END RTOS_MUTEX */
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
@@ -153,7 +152,13 @@ void MX_FREERTOS_Init(void) {
   uartTaskHandle = osThreadCreate(osThread(uartTask), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
-  /* add threads, ... */
+  g_app_diag.tasks_created = (buttonTaskHandle != NULL ? 1U : 0U) |
+                            (sensorTaskHandle != NULL ? 2U : 0U) |
+                            (controlTaskHandle != NULL ? 4U : 0U) |
+                            (displayTaskHandle != NULL ? 8U : 0U) |
+                            (uartTaskHandle != NULL ? 16U : 0U);
+  g_app_diag.rtos_heap_free_after_init = xPortGetFreeHeapSize();
+  if (g_app_diag.tasks_created != 0x1FU) { Error_Handler(); }
   /* USER CODE END RTOS_THREADS */
 
 }
@@ -168,6 +173,9 @@ void MX_FREERTOS_Init(void) {
 void StartbuttonTask(void const * argument)
 {
   /* USER CODE BEGIN StartbuttonTask */
+  taskENTER_CRITICAL();
+  g_app_diag.tasks_started |= 1U;
+  taskEXIT_CRITICAL();
 	button_init();
   /* Infinite loop */
   for(;;)
@@ -178,7 +186,7 @@ void StartbuttonTask(void const * argument)
     {
       if (button_take_press((button_id_t)i))
       {
-        g_button_press_count[i]++;
+        (void)input_events_post((button_id_t)i);
       }
     }
 
@@ -197,21 +205,36 @@ void StartbuttonTask(void const * argument)
 void StartsensorTask(void const * argument)
 {
   /* USER CODE BEGIN StartsensorTask */
+  taskENTER_CRITICAL();
+  g_app_diag.tasks_started |= 2U;
+  taskEXIT_CRITICAL();
   soil_sensor_init();
+  TickType_t last_sensor_wake = xTaskGetTickCount();
   /* Infinite loop */
   for(;;)
   {
     uint8_t percent = 0U;
-    bool ok = soil_sensor_read_percent(&percent);   /* doc ADC ngoai mutex cho ngan */
+    uint16_t raw = 0U;
+#if !SOIL_SENSOR_CALIBRATED
+    uint32_t sampled_at_ms = HAL_GetTick();
+#endif
+    bool adc_ok = soil_sensor_read_raw(&raw);
+    bool ok = adc_ok && soil_sensor_convert_percent(raw, &percent);
 
     if (osMutexWait(systemDataMutexHandle, osWaitForever) == osOK)
     {
       if (ok) { g_system_data.soil_percent = percent; }
       g_system_data.sensor_valid = ok;
+      g_system_data.soil_raw = raw;
+      g_system_data.adc_valid = adc_ok;
+#if !SOIL_SENSOR_CALIBRATED
+      soil_calibration_on_sample(&g_system_data.calibration, raw, adc_ok, sampled_at_ms);
+#endif
       osMutexRelease(systemDataMutexHandle);
     }
 
-    osDelay(SENSOR_PERIOD_MS);
+    /* Nhip 1 Hz khong cong don thoi gian chuyen doi ADC. Nhuong CPU khi cho. */
+    vTaskDelayUntil(&last_sensor_wake, pdMS_TO_TICKS(SENSOR_PERIOD_MS));
   }
   /* USER CODE END StartsensorTask */
 }
@@ -226,8 +249,9 @@ void StartsensorTask(void const * argument)
 void StartcontrolTask(void const * argument)
 {
   /* USER CODE BEGIN StartcontrolTask */
-  uint32_t handled[BUTTON_COUNT] = {0U};
-  uint32_t handled_uart[BUTTON_COUNT] = {0U};
+  taskENTER_CRITICAL();
+  g_app_diag.tasks_started |= 4U;
+  taskEXIT_CRITICAL();
 
   if (osMutexWait(systemDataMutexHandle, osWaitForever) == osOK)
   {
@@ -239,19 +263,11 @@ void StartcontrolTask(void const * argument)
   {
     if (osMutexWait(systemDataMutexHandle, osWaitForever) == osOK)
     {
-      /* So lan nhan do task Button dem; xu ly phan chenh lech. */
-      for (uint32_t i = 0U; i < BUTTON_COUNT; i++)
+      /* FIFO giu thu tu nut/UART; gioi han cong viec moi chu ky 100 ms. */
+      button_id_t event;
+      for (uint32_t i = 0U; i < INPUT_EVENTS_CAPACITY && input_events_take(&event); i++)
       {
-        while (handled[i] != g_button_press_count[i])
-        {
-          handled[i]++;
-          irrigation_control_handle_button(&g_system_data, (button_id_t)i);
-        }
-        while (handled_uart[i] != g_uart_press_count[i])
-        {
-          handled_uart[i]++;
-          irrigation_control_handle_button(&g_system_data, (button_id_t)i);
-        }
+        irrigation_control_handle_button(&g_system_data, event);
       }
       irrigation_control_update(&g_system_data);
       osMutexRelease(systemDataMutexHandle);
@@ -272,21 +288,42 @@ void StartcontrolTask(void const * argument)
 void StartdisplayTask(void const * argument)
 {
   /* USER CODE BEGIN StartdisplayTask */
+#if SOIL_SENSOR_CALIBRATED
   static const char *const MODE_STR[] = { "AUTO", "MAN", "IDLE", "ERR" };   /* theo thu tu system_mode_t */
+#endif
   char line1[17];
   char line2[17];
+  uint32_t last_lcd_attempt = HAL_GetTick();
 
+  taskENTER_CRITICAL();
+  g_app_diag.tasks_started |= 8U;
+  taskEXIT_CRITICAL();
+  g_app_diag.boot_stage = APP_BOOT_DISPLAY;
+  g_app_diag.display_last_tick = HAL_GetTick();
   lcd16x02_init();
   lcd16x02_write_line(0U, "Smart Irrigation");
   osDelay(800);
   /* Infinite loop */
   for(;;)
   {
+    g_app_diag.display_loops++;
+    g_app_diag.display_last_tick = HAL_GetTick();
+    g_app_diag.display_stack_free_words = uxTaskGetStackHighWaterMark(NULL);
+    if (!lcd16x02_is_ready() && (uint32_t)(HAL_GetTick() - last_lcd_attempt) >= 2000U)
+    {
+      lcd16x02_init();
+      last_lcd_attempt = HAL_GetTick();
+    }
     if (osMutexWait(systemDataMutexHandle, osWaitForever) == osOK)
     {
+      g_system_data.lcd_address = lcd16x02_address();
       system_data_t s = g_system_data;
       osMutexRelease(systemDataMutexHandle);           /* ghi LCD cham, khong giu mutex */
 
+#if !SOIL_SENSOR_CALIBRATED
+      soil_calibration_format(&s.calibration, s.soil_raw, s.adc_valid,
+                              HAL_GetTick(), line1, line2);
+#else
       if (s.sensor_valid)
       {
         snprintf(line1, sizeof line1, "SOIL%3u%% SET%3u%%", s.soil_percent, s.setpoint_percent);
@@ -297,8 +334,10 @@ void StartdisplayTask(void const * argument)
       }
       snprintf(line2, sizeof line2, "%-4s  PUMP:%-3s",
                MODE_STR[s.mode], s.pump_on ? "ON" : "OFF");
+#endif
       lcd16x02_write_line(0U, line1);
       lcd16x02_write_line(1U, line2);
+      if (lcd16x02_is_ready()) { g_app_diag.display_frames_sent++; }
     }
 
     osDelay(DISPLAY_PERIOD_MS);
@@ -316,6 +355,9 @@ void StartdisplayTask(void const * argument)
 void StartuartTask(void const * argument)
 {
   /* USER CODE BEGIN StartuartTask */
+  taskENTER_CRITICAL();
+  g_app_diag.tasks_started |= 16U;
+  taskEXIT_CRITICAL();
   /* Infinite loop */
 	system_data_t snapshot;
 
@@ -338,6 +380,19 @@ void StartuartTask(void const * argument)
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
+void app_rtos_assert(const char *file, uint32_t line)
+{
+  g_app_diag.assert_file = file;
+  g_app_diag.assert_line = line;
+  Error_Handler();
+}
+
+void vApplicationStackOverflowHook(TaskHandle_t task, char *name)
+{
+  (void)task;
+  g_app_diag.stack_overflow_task = name;
+  Error_Handler();
+}
 
 /* USER CODE END Application */
 

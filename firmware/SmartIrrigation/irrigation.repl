@@ -34,7 +34,7 @@ flashCtrl: Python.PythonPeripheral @ sysbus 0x40022000
     script: "regs = {} if request.IsInit else regs; request.Value = regs.get(request.Offset, 0) if request.IsRead else request.Value; regs.update({request.Offset: request.Value} if request.IsWrite else {})"
 
 relay: Miscellaneous.LED @ gpioPortA
-    invert: true
+    invert: false
 
 gpioPortA:
     4 -> relay@0
