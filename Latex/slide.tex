@@ -211,7 +211,7 @@
                     \item Dây nguồn: $1{,}0$ mm.
                     \item Khoảng cách: $0{,}3$ mm.
                     \item 4 lỗ bắt vít M3.
-                    \item \textbf{DRC: 0 lỗi} (chỉ 4 cảnh báo \texttt{silk\_over\_copper}).
+                    \item \textbf{DRC: 0 lỗi, 0 cảnh báo}.
                 \end{itemize}
             \end{block}
         \end{column}
@@ -460,8 +460,8 @@
                         \toprule
                         \textbf{Bộ nhớ} & \textbf{Đã dùng} & \textbf{Tổng} & \textbf{Tỷ lệ} \\
                         \midrule
-                        Flash & 22.028 B & 64 KB & 33,61\% \\
-                        RAM & 11.816 B & 20 KB & 57,70\% \\
+                        Flash & 25.992 B & 64 KB & 39,66\% \\
+                        RAM & 12.108 B & 20 KB & 59,12\% \\
                         \bottomrule
                     \end{tabular}
                 \end{table}
@@ -497,8 +497,8 @@
             \begin{block}{Kết quả đạt được}
                 \scriptsize
                 \begin{itemize}
-                    \item \textbf{Phần cứng:} Schematic 0 lỗi ERC, PCB 2 lớp 0 lỗi DRC.
-                    \item \textbf{Phần mềm:} Hoàn thiện 5 task FreeRTOS, Mutex, FSM, Hysteresis, UART ngắt.
+                    \item \textbf{Phần cứng:} Schematic 0 lỗi ERC, PCB 2 lớp 0 lỗi, 0 cảnh báo DRC.
+                    \item \textbf{Phần mềm:} Hoàn thiện 5 task FreeRTOS, Mutex, FSM, Hysteresis, USB CDC.
                     \item \textbf{Kiểm thử:} Mokxi 14/14 bước đạt; Renode 13/13 kịch bản đạt.
                 \end{itemize}
             \end{block}
