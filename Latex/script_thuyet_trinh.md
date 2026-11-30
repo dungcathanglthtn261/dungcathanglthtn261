@@ -54,7 +54,7 @@
 ## Phần 2: Nguyễn Thanh Ca (Slide 8 – 14, ~5 phút)
 
 ### Slide 8 — Kiến trúc phần mềm phân lớp
-> "Cảm ơn Dũng. Em là Nguyễn Thanh Ca, xin tiếp tục với phần thiết kế phần mềm. Firmware được viết bằng C trên nền STM32 HAL và FreeRTOS theo kiến trúc 4 lớp rõ ràng như hình minh họa: lớp HAL phần cứng ở dưới cùng, tiếp đến là các driver ngoại vi độc lập, lớp middleware FreeRTOS quản lý 5 tác vụ và Mutex, cuối cùng là lớp ứng dụng `Task_Control` xử lý logic điều khiển."
+> "Cảm ơn Dũng. Em là Nguyễn Thanh Ca, xin tiếp tục với phần thiết kế phần mềm. Firmware viết bằng C, phân lớp từ trên xuống: lớp tác vụ FreeRTOS quản lý 5 task và Mutex; lớp ứng dụng `irrigation_control` chứa FSM và Hysteresis; lớp dịch vụ gồm `input_events` và `uart_comm`; lớp driver cho từng ngoại vi; dưới cùng là STM32 HAL và phần cứng. Để dễ tái sử dụng, mỗi mô-đun tách file `.h`/`.c`, thông số cấu hình tập trung, `usb_cdc` dùng callback, và nút nhấn với USB dùng chung một hàng đợi sự kiện."
 
 ### Slide 9 — Máy trạng thái hữu hạn (FSM)
 > "Để quản lý hành vi hệ thống chặt chẽ, nhóm áp dụng máy trạng thái hữu hạn FSM gồm 4 trạng thái:
@@ -72,14 +72,14 @@
 > "Hệ thống sử dụng bộ lập lịch preemptive của FreeRTOS với tick 1000 Hz, chia thành 5 task:
 > - `Control Task` có mức ưu tiên cao nhất (**Above Normal**, delay 100 ms) để quyết định trạng thái bơm kịp thời.
 > - `Button Task` (20 ms) và `Sensor Task` (1000 ms) ở mức **Normal**.
-> - `Display Task` (200 ms) và `UART Task` (1000 ms) ở mức **Below Normal** vì chỉ phục vụ hiển thị và giám sát."
+> - `Display Task` (200 ms) và `UART Task` (1000 ms) ở mức **Below Normal** vì chỉ phục vụ hiển thị và giám sát. Riêng `Sensor Task` dùng `vTaskDelayUntil()` để giữ đúng chu kỳ."
 
 ### Slide 12 — Đồng bộ dữ liệu & Xử lý sự kiện
 > "Vì nhiều task cùng truy cập biến trạng thái hệ thống như độ ẩm, ngưỡng và trạng thái bơm, nhóm sử dụng **Mutex** để khóa dữ liệu dùng chung, tránh xung đột đọc/ghi.
-> Ngoài ra, `Button Task` và ngắt nhận UART không tự ý đổi trạng thái bơm mà chỉ tăng **bộ đếm sự kiện**; `Control Task` sẽ tiêu thụ các sự kiện này để cập nhật FSM tập trung tại một chỗ."
+> Ngoài ra, `Button Task` và ngắt nhận UART không tự ý đổi trạng thái bơm mà chỉ đưa sự kiện vào **hàng đợi FIFO**; `Control Task` lấy các sự kiện theo đúng thứ tự để cập nhật FSM tập trung tại một chỗ."
 
 ### Slide 13 — Thiết kế các Driver ngoại vi
-> "Mỗi ngoại vi được đóng gói thành một driver riêng: `soil_sensor` lo đọc và kiểm tra biên ADC; `button` đọc chân PB5–PB8 và chống dội phần mềm mỗi 20 ms; `relay_pump` điều khiển PA4 và khởi tạo tắt bơm ngay từ đầu; `lcd16x02` giao tiếp I2C2 qua PCF8574 (HW-061), tự quét địa chỉ, phục hồi bus khi treo và hiển thị 2 dòng thông số."
+> "Mỗi ngoại vi được đóng gói thành một driver riêng: `soil_sensor` lo đọc và kiểm tra biên ADC; `button` đọc chân PB5–PB8 và chống dội phần mềm mỗi 20 ms; `relay_pump` điều khiển PA4 và khởi tạo tắt bơm ngay từ đầu; `lcd16x02` giao tiếp I2C2 qua PCF8574 (HW-061), tự quét địa chỉ, khởi tạo lại I2C khi lỗi và hiển thị 2 dòng thông số."
 
 ### Slide 14 — Giao tiếp USB CDC & Xử lý lệnh từ PC
 > "Cuối cùng ở phần mềm là giao tiếp USB CDC, tức cổng COM ảo 115200 baud, 8N1 qua cổng USB-C trên PA11/PA12. Mỗi giây `UART Task` gửi một bản tin trạng thái lên máy tính gồm `SOIL`, giá trị `ADC`, cờ `ADC_OK`, `SET`, `MODE`, `PUMP` và địa chỉ `LCD`. Ở chiều ngược lại, ngắt nhận RX xử lý từng ký tự lệnh: `m` để đổi chế độ, `p` để bật/tắt bơm ở MANUAL, và `+`/`-` để tăng giảm ngưỡng 5%. Cách này giúp không bỏ lỡ lệnh và không làm nghẽn CPU.
@@ -107,10 +107,10 @@
 
 ### Slide 19 — Tổng hợp kết quả & Hạn chế của đề tài
 > "Tổng kết lại, nhóm đã hoàn thành thiết kế schematic/PCB đạt 0 lỗi ERC, 0 lỗi và 0 cảnh báo DRC, hoàn thiện firmware FreeRTOS 5 task với Mutex, FSM, Hysteresis và USB CDC, đồng thời vượt qua toàn bộ kịch bản mô phỏng trên Mokxi và Renode.
-> Tuy nhiên, đề tài vẫn còn một số hạn chế: chưa có đầy đủ số liệu đo thực tế trên mạch thật; ADC vẫn đang dùng Polling và task dùng `osDelay()`; ngưỡng cài đặt chưa lưu vào bộ nhớ không mất dữ liệu khi mất nguồn; và chưa có cảm biến mực nước hay giới hạn thời gian chạy bơm liên tục."
+> Tuy nhiên, đề tài vẫn còn một số hạn chế: chưa có đầy đủ số liệu đo thực tế trên mạch thật; ADC vẫn đang dùng Polling, mới chỉ `Sensor Task` dùng `vTaskDelayUntil()`; ngưỡng cài đặt chưa lưu vào bộ nhớ không mất dữ liệu khi mất nguồn; và chưa có cảm biến mực nước hay giới hạn thời gian chạy bơm liên tục."
 
 ### Slide 20 — Hướng phát triển
-> "Từ những hạn chế đó, hướng phát triển tiếp theo của nhóm là: về phần cứng, gia công PCB, hiệu chuẩn cảm biến thực tế và bổ sung cảm biến mực nước/lưu lượng; về phần mềm, dùng `vTaskDelayUntil()`, ADC kết hợp DMA, Message Queue, Watchdog Timer và lưu ngưỡng vào bộ nhớ không mất dữ liệu; đồng thời mở rộng kết nối Wi-Fi/IoT để giám sát và tưới nhiều khu vực từ xa."
+> "Từ những hạn chế đó, hướng phát triển tiếp theo của nhóm là: về phần cứng, gia công PCB, hiệu chuẩn cảm biến thực tế và bổ sung cảm biến mực nước/lưu lượng; về phần mềm, áp dụng `vTaskDelayUntil()` cho các task còn lại, ADC kết hợp DMA, Watchdog Timer và lưu ngưỡng vào bộ nhớ không mất dữ liệu; đồng thời mở rộng kết nối Wi-Fi/IoT để giám sát và tưới nhiều khu vực từ xa."
 
 ### Slide 21 — Cảm ơn
 > "Phần trình bày của Tổ 5, nhóm L01 đến đây là kết thúc. Em xin cảm ơn Cô và các bạn đã lắng nghe, rất mong nhận được ý kiến đóng góp ạ!"

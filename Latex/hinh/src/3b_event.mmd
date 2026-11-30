@@ -1,0 +1,19 @@
+flowchart TD
+  A([handle_button: một sự kiện]) --> B{"Sự kiện?"}
+  B -- MODE --> C{"Đang MANUAL?"}
+  C -- Có --> D["Vào AUTO, bơm OFF"]
+  C -- Không --> E["Vào MANUAL, bơm OFF"]
+  B -- UP --> F{"SET + 5 ≤ 90?"}
+  F -- Có --> G["SET = SET + 5"]
+  B -- DOWN --> H{"SET ≥ 15?"}
+  H -- Có --> I["SET = SET − 5"]
+  B -- PUMP --> J{"Đang MANUAL?"}
+  J -- Có --> K["Đảo trạng thái bơm"]
+  D --> Z([Trở về])
+  E --> Z
+  G --> Z
+  I --> Z
+  K --> Z
+  F -- Không --> Z
+  H -- Không --> Z
+  J -- Không --> Z

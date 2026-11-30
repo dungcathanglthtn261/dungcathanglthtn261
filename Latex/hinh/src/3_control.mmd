@@ -1,0 +1,25 @@
+flowchart TD
+  A([Control Task]) --> B["Khóa Mutex<br/>irrigation_control_init: bơm OFF, IDLE<br/>Mở Mutex"]
+  B --> C["Khóa Mutex, i = 0"]
+  C --> D{"i < 32 và hàng đợi<br/>còn sự kiện?"}
+  D -- Có --> E["irrigation_control_handle_button<br/>(Hình xử lý sự kiện), i = i + 1"]
+  E --> D
+  D -- Không --> F{"Trạng thái?"}
+  F -- IDLE hoặc ERROR --> G{"sensor_valid?"}
+  G -- Có --> H["Vào AUTO, bơm OFF"]
+  F -- AUTO --> I{"sensor_valid?"}
+  I -- Không --> J["Vào ERROR, bơm OFF"]
+  I -- Có --> K{"soil < SET − 5?"}
+  K -- Có --> L["Bơm ON"]
+  K -- Không --> M{"soil ≥ SET + 5?"}
+  M -- Có --> N["Bơm OFF"]
+  M -- Không --> O["Giữ trạng thái bơm"]
+  F -- MANUAL --> O
+  G -- Không --> R
+  H --> R["relay_pump_set<br/>ON: PA4 = HIGH, OFF: PA4 = LOW"]
+  J --> R
+  L --> R
+  N --> R
+  O --> R
+  R --> S["Mở Mutex, osDelay 100 ms"]
+  S --> C

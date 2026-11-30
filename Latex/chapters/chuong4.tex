@@ -16,40 +16,43 @@ phân chia chức năng điều khiển, quản lý tác vụ
 và giao tiếp ngoại vi thành các thành phần
 độc lập \cite{lecture}.
 
+Phụ thuộc đi từ trên xuống: lớp trên gọi API của lớp dưới. Khi
+cần báo ngược lên, lớp dưới dùng callback
+(\texttt{usb\_cdc\_rx\_callback\_t}) thay vì gọi trực tiếp.
+
 \begin{figure}[!htbp]
     \centering
-    \begin{tikzpicture}[
-        b/.style={draw,rounded corners=3pt,
-        minimum width=11cm,minimum height=0.95cm,
-        align=center,font=\small},
-        >=latex
-    ]
-
-    \node[b,fill=blue!10] (a) at (0,0)
-        {APPLICATION -- FSM và Hysteresis};
-
-    \node[b,fill=cyan!10] (b) at (0,-1.5)
-        {FREERTOS -- Sensor, Button, Control,
-        Display, UART};
-
-    \node[b,fill=green!10] (c) at (0,-3)
-        {DRIVER -- Sensor, Button, Relay, LCD, UART};
-
-    \node[b,fill=orange!10] (d) at (0,-4.5)
-        {STM32 HAL \& CMSIS -- GPIO, ADC, I2C, USB, Timer};
-
-    \node[b,fill=gray!15] (e) at (0,-6)
-        {HARDWARE -- STM32F103C8T6 và ngoại vi};
-
-    \draw[<->] (a)--(b);
-    \draw[<->] (b)--(c);
-    \draw[<->] (c)--(d);
-    \draw[<->] (d)--(e);
-
-    \end{tikzpicture}
-    \caption{Kiến trúc tổng thể phần mềm}
+    \includegraphics[width=0.95\linewidth,height=0.55\textheight,keepaspectratio]{hinh/sw_layers.png}
+    \caption{Kiến trúc phân lớp phần mềm}
     \label{fig:software_architecture}
 \end{figure}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Trách nhiệm và giao diện của từng lớp}
+    \footnotesize
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{0.14\linewidth}|>{\raggedright\arraybackslash}p{0.29\linewidth}|>{\raggedright\arraybackslash}p{0.45\linewidth}|}
+        \hline
+        \textbf{Lớp} & \textbf{Trách nhiệm} & \textbf{Giao diện chính} \\ \hline
+        Tác vụ & Định thời, ưu tiên, khóa Mutex, nối các mô-đun. &
+        \texttt{MX\_FREERTOS\_Init()} \\ \hline
+        Ứng dụng & FSM, Hysteresis, hiệu chuẩn cảm biến. &
+        \texttt{irrigation\_control\_init/ handle\_button/ update()}, \texttt{soil\_calibration\_*()} \\ \hline
+        Dịch vụ & Hàng đợi sự kiện, giao thức lệnh và bản tin trạng thái. &
+        \texttt{input\_events\_post/ take()}, \texttt{uart\_comm\_init/ send\_status()} \\ \hline
+        Driver & Che giấu chi tiết từng ngoại vi. &
+        \texttt{soil\_sensor\_*()}, \texttt{button\_*()}, \texttt{relay\_pump\_*()}, \texttt{lcd16x02\_*()}, \texttt{usb\_cdc\_*()} \\ \hline
+        HAL, CubeMX & Cấu hình clock, GPIO, ADC1, I2C2. &
+        \texttt{HAL\_*()}, \texttt{MX\_*\_Init()} \\ \hline
+    \end{tabular}
+\end{table}
+
+Một số điểm firmware chưa tách lớp triệt để:
+\texttt{irrigation\_control.c} gọi trực tiếp
+\texttt{relay\_pump\_set()} và dùng \texttt{HAL\_GetTick()} trong
+chế độ hiệu chuẩn; \texttt{input\_events.c} phụ thuộc FreeRTOS và
+\texttt{main.h}; \texttt{app\_types.h} là file kiểu dữ liệu dùng
+chung cho nhiều lớp.
 
 \subsection{Tổ chức mã nguồn}
 
@@ -79,7 +82,7 @@ Middlewares chứa mã nguồn FreeRTOS.
         \texttt{input\_events.c} & Hàng đợi sự kiện điều khiển có thứ tự. \\ \hline
         \texttt{irrigation\_control.c} & FSM và Hysteresis. \\ \hline
         \texttt{relay\_pump.c} & Điều khiển relay kích mức cao. \\ \hline
-        \texttt{i2c.c} & Cấu hình và phục hồi bus I\textsuperscript{2}C2. \\ \hline
+        \texttt{i2c.c} & Cấu hình và khởi tạo lại bus I\textsuperscript{2}C2. \\ \hline
         \texttt{lcd16x02.c} & Điều khiển LCD1602 qua PCF8574 I\textsuperscript{2}C. \\ \hline
         \texttt{usb\_cdc.c} & Driver USB Full-Speed CDC ACM (PA11/PA12). \\ \hline
         \texttt{uart\_comm.c} & Truyền nhận dữ liệu PC qua USB CDC. \\ \hline
@@ -87,19 +90,64 @@ Middlewares chứa mã nguồn FreeRTOS.
 \end{table}
 
 
+\section{THIẾT KẾ HƯỚNG TÁI SỬ DỤNG}
+
+Phần mềm áp dụng các nguyên tắc thiết kế hướng tái sử dụng
+(design-for-reuse) sau:
+
+\begin{itemize}
+    \item \textbf{Tách giao diện và cài đặt:} mỗi mô-đun có file
+    \texttt{.h} khai báo API và file \texttt{.c} giữ biến nội bộ
+    dạng \texttt{static}.
+    \item \textbf{Cấu hình tập trung:} chu kỳ tác vụ, số mẫu lọc,
+    mốc ADC, địa chỉ LCD đặt trong \texttt{app\_config.h}; các mốc
+    ADC có thể ghi đè khi biên dịch nhờ \texttt{\#ifndef}.
+    \item \textbf{Đảo chiều phụ thuộc bằng callback:}
+    \texttt{usb\_cdc} không biết ý nghĩa các lệnh, chỉ chuyển dữ
+    liệu nhận được cho hàm do lớp trên đăng ký.
+    \item \textbf{Một giao diện cho nhiều nguồn:} nút nhấn và USB
+    cùng dùng \texttt{input\_events\_post()}, nên có thể thêm nguồn
+    lệnh mới mà không sửa logic điều khiển.
+    \item \textbf{Trạng thái truyền qua tham số:} bộ điều khiển làm
+    việc trên con trỏ \texttt{system\_data\_t}.
+\end{itemize}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Khả năng tái sử dụng của các mô-đun}
+    \footnotesize
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{0.24\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.37\linewidth}|}
+        \hline
+        \textbf{Mô-đun} & \textbf{Phụ thuộc} & \textbf{Khi chuyển sang dự án khác} \\ \hline
+        \texttt{soil\_calibration} & C chuẩn, \texttt{app\_config.h} & Dùng lại logic; chỉnh các hằng số lấy mẫu. \\ \hline
+        \texttt{usb\_cdc} & HAL, thanh ghi USB của STM32F1 & Dùng lại cho dự án STM32F103 khác. \\ \hline
+        \texttt{lcd16x02} & HAL I\textsuperscript{2}C, \texttt{i2c.h} & Đổi handle I\textsuperscript{2}C và sơ đồ bit PCF8574. \\ \hline
+        \texttt{soil\_sensor} & HAL ADC, \texttt{adc.h} & Đổi handle ADC và mốc DRY/WET. \\ \hline
+        \texttt{button} & HAL GPIO, \texttt{main.h} & Sửa bảng chân và danh sách \texttt{button\_id\_t}. \\ \hline
+        \texttt{relay\_pump} & HAL GPIO, \texttt{main.h} & Đổi chân và mức kích relay. \\ \hline
+        \texttt{input\_events} & FreeRTOS Queue & Đổi kiểu sự kiện. \\ \hline
+        \texttt{uart\_comm}, \texttt{irrigation\_control} & Kiểu dữ liệu ứng dụng & Gắn với bài toán tưới cây, cần sửa theo ứng dụng. \\ \hline
+    \end{tabular}
+\end{table}
+
+Hạn chế: các driver gọi trực tiếp handle và chân phần cứng, chưa
+có lớp trừu tượng truyền handle qua tham số; vì vậy chuyển sang
+họ vi điều khiển khác vẫn phải sửa mã driver.
+
+
 \section{KHỞI TẠO HỆ THỐNG}
 
 Hàm main() thực hiện khởi tạo HAL, cấu hình
 xung clock hệ thống (72 MHz, USB 48 MHz), GPIO, ADC1 và I2C2.
-Sau đó, chương trình tắt relay an toàn, tạo Mutex, các tác vụ
-và khởi động bộ lập lịch FreeRTOS. Giao tiếp USB CDC được
+Sau đó, chương trình tắt relay an toàn, tạo hàng đợi sự kiện, Mutex,
+các tác vụ và khởi động bộ lập lịch FreeRTOS. Giao tiếp USB CDC được
 khởi tạo trong tác vụ UART thông qua \texttt{usb\_cdc\_init()}.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[
-        width=0.80\linewidth,
-        height=0.50\textheight,
+        width=0.95\linewidth,
+        height=0.78\textheight,
         keepaspectratio
     ]{hinh/0_main.png}
     \caption{Lưu đồ khởi tạo chương trình chính}
@@ -352,9 +400,9 @@ Display và UART có mức ưu tiên thấp hơn
 do không trực tiếp quyết định trạng thái
 máy bơm.
 
-Các giá trị thời gian trên là tham số
-osDelay(), không phải chu kỳ thực thi
-được bảo đảm tuyệt đối.
+Sensor Task dùng \texttt{vTaskDelayUntil()} để giữ chu kỳ 1 Hz;
+bốn tác vụ còn lại dùng \texttt{osDelay()} nên chu kỳ thực tế gồm
+cả thời gian thực thi.
 
 
 \subsection{Sensor Task}
@@ -368,7 +416,7 @@ Mutex để cập nhật cờ sensor\_valid và giá trị
 
 Nếu xảy ra lỗi, giá trị độ ẩm hợp lệ gần
 nhất được giữ lại. Tác vụ giải phóng Mutex
-và chờ 1000 ms trước vòng xử lý tiếp theo.
+và chờ đến chu kỳ 1000 ms kế tiếp bằng \texttt{vTaskDelayUntil()}.
 
 \begin{figure}[!htbp]
     \centering
@@ -388,8 +436,7 @@ Button Task gọi hàm button\_process()
 để đọc và chống dội nút nhấn.
 
 Khi phát hiện sự kiện nhấn hợp lệ,
-tác vụ tăng bộ đếm tương ứng với nút
-MODE, UP, DOWN hoặc PUMP.
+tác vụ gọi \texttt{input\_events\_post()} để đưa sự kiện MODE, UP, DOWN hoặc PUMP vào hàng đợi.
 
 Button Task không trực tiếp cập nhật
 FSM hoặc điều khiển relay.
@@ -408,28 +455,27 @@ FSM hoặc điều khiển relay.
 
 \subsection{Control Task}
 
-Control Task thực hiện xử lý các sự kiện
-nút nhấn và UART, cập nhật FSM, thuật toán
+Control Task lấy tối đa 32 sự kiện từ hàng đợi trong mỗi chu kỳ,
+xử lý theo đúng thứ tự nhận, sau đó cập nhật FSM, thuật toán
 Hysteresis và trạng thái relay.
 
-\landscapepage{fig:control_task_flow}
-\begin{landscape}
-\begin{figure}[p]
+\begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.98\linewidth,height=0.85\textheight,keepaspectratio]
-        {hinh/3_control.png}
+    \includegraphics[width=0.95\linewidth,height=0.85\textheight,keepaspectratio]{hinh/3_control.png}
     \caption{Lưu đồ thuật toán điều khiển của Control Task}
     \label{fig:control_task_flow}
 \end{figure}
-\end{landscape}
 
-Các sự kiện được xử lý theo từng loại,
-đối chiếu bộ đếm phát sinh với bộ đếm
-đã xử lý.
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth,height=0.45\textheight,keepaspectratio]{hinh/3b_event.png}
+    \caption{Lưu đồ xử lý một sự kiện điều khiển}
+    \label{fig:event_flow}
+\end{figure}
 
-Việc tập trung các hành động điều khiển
-trong một tác vụ giúp hạn chế xung đột
-giữa các nguồn sự kiện.
+Việc tập trung các hành động điều khiển trong một tác vụ giúp hạn
+chế xung đột giữa các nguồn sự kiện. Lưu đồ trên ứng với chế độ vận
+hành (\texttt{SOIL\_SENSOR\_CALIBRATED = 1}).
 
 
 \subsection{Display Task}
@@ -453,8 +499,8 @@ chỉ nhằm minh họa định dạng.
 \begin{figure}[!htbp]
     \centering
     \includegraphics[
-        width=0.85\linewidth,
-        height=0.45\textheight,
+        width=0.95\linewidth,
+        height=0.78\textheight,
         keepaspectratio
     ]{hinh/4_display.png}
     \caption{Lưu đồ cập nhật màn hình của Display Task}
@@ -475,8 +521,8 @@ thực hiện thông qua ngắt USB (\texttt{USB\_LP\_CAN1\_RX0\_IRQHandler()}).
 \begin{figure}[!htbp]
     \centering
     \includegraphics[
-        width=0.85\linewidth,
-        height=0.45\textheight,
+        width=0.95\linewidth,
+        height=0.78\textheight,
         keepaspectratio
     ]{hinh/5_uart.png}
     \caption{Lưu đồ truyền dữ liệu của UART Task}
@@ -556,23 +602,21 @@ giao tiếp với thiết bị ngoại vi.
 
 \subsection{Cơ chế hàng đợi sự kiện}
 
-Firmware sử dụng mô-đun \texttt{input\_events.c} để quản lý
-chung các sự kiện điều khiển phát sinh từ cả nút nhấn vật lý
-và cổng USB CDC.
+Mô-đun \texttt{input\_events.c} dùng một hàng đợi FreeRTOS dạng FIFO
+gồm 32 phần tử, tạo trước khi bộ lập lịch chạy, cho cả nút nhấn và
+cổng USB CDC.
 
 \begin{itemize}
-    \item \texttt{input\_events\_post()}:
-    đẩy sự kiện (\texttt{BUTTON\_MODE}, \texttt{BUTTON\_UP},
-    \texttt{BUTTON\_DOWN}, \texttt{BUTTON\_PUMP}) vào hàng đợi vòng
-    an toàn trong vùng critical section (dùng được cả từ ngắt USB).
-
-    \item \texttt{input\_events\_consume()}:
-    được Control Task gọi để lấy lần lượt từng sự kiện theo đúng
-    thứ tự thời gian phát sinh.
+    \item \texttt{input\_events\_post()}: đưa sự kiện vào hàng đợi;
+    trong ngắt dùng \texttt{xQueueSendFromISR()}, trong tác vụ dùng
+    \texttt{xQueueSend()} không chờ. Hàng đợi đầy thì sự kiện mới bị
+    từ chối.
+    \item \texttt{input\_events\_take()}: Control Task gọi để lấy lần
+    lượt từng sự kiện.
 \end{itemize}
 
-Cơ chế hàng đợi chung này bảo toàn được thứ tự
-thời gian giữa sự kiện nút nhấn và lệnh từ máy tính.
+Hàng đợi chung bảo toàn thứ tự giữa sự kiện nút nhấn và lệnh từ máy
+tính.
 
 
 \section{THIẾT KẾ CÁC DRIVER}
@@ -605,10 +649,8 @@ hàm đọc cảm biến trả về false.
 Mô-đun button.c sử dụng phương pháp
 chống dội bằng ba mẫu liên tiếp.
 
-Khi mức logic hiện tại khác trạng thái
-ổn định, bộ đếm được tăng. Khi đủ số
-mẫu xác nhận, trạng thái mới được
-chấp nhận.
+Khi mức logic hiện tại khác trạng thái ổn định, số mẫu xác nhận
+được tăng. Khi đủ ba mẫu, trạng thái mới được chấp nhận.
 
 Sự kiện nhấn chỉ phát sinh khi trạng thái
 ổn định chuyển sang mức LOW.
@@ -650,9 +692,11 @@ cùng bit điều khiển \texttt{RS}, \texttt{EN} và đèn nền (\texttt{BL})
 
 Khi khởi tạo, driver tự động quét dải địa chỉ 7-bit của
 PCF8574 (\texttt{0x20--0x27}) và PCF8574A (\texttt{0x38--0x3F}),
-lưu địa chỉ tìm được vào \texttt{lcd\_address} và hỗ trợ
-phục hồi bus I\textsuperscript{2}C (\texttt{i2c2\_recover\_bus()})
-khi gặp lỗi treo đường truyền.
+và chỉ chọn khi có đúng một thiết bị phản hồi. Địa chỉ được công
+bố qua \texttt{lcd16x02\_address()}. Khi bus lỗi, lần khởi tạo lại
+sẽ reset ngoại vi I\textsuperscript{2}C (\texttt{i2c2\_reinit()});
+cách này không giải phóng được đường SDA/SCL bị phần cứng giữ mức
+thấp.
 
 Các lệnh khởi tạo chính gồm \texttt{0x28}
 để chọn chế độ 4 bit qua PCF8574, \texttt{0x0C} để
@@ -711,6 +755,30 @@ Callback giải mã từng byte và gọi \texttt{input\_events\_post()}
 Hàm callback chạy trong ngữ cảnh ngắt nên không chờ Mutex.
 Control Task lấy và xử lý các lệnh từ máy tính
 tương tự các sự kiện nút nhấn.
+
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth,height=0.75\textheight,keepaspectratio]{hinh/6_usb_rx.png}
+    \caption{Lưu đồ nhận lệnh trong ngắt USB}
+    \label{fig:usb_rx_flow}
+\end{figure}
+
+
+\section{HIỆU CHUẨN CẢM BIẾN}
+
+Khi biên dịch với \texttt{SOIL\_SENSOR\_CALIBRATED = 0}, bơm luôn tắt.
+Nhấn UP bắt đầu một phiên đo: chờ 20 s cho cảm biến ổn định, thu 60
+mẫu ở 1 Hz rồi tính MIN, MAX, trung bình và trung vị. Kết quả chỉ
+hiển thị trên LCD; người dùng tự nhập mốc vào \texttt{app\_config.h}.
+Cấu hình hiện tại đặt cờ bằng 1 (chế độ vận hành).
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth,height=0.75\textheight,keepaspectratio]{hinh/7_calib.png}
+    \caption{Lưu đồ hiệu chuẩn cảm biến}
+    \label{fig:calibration_flow}
+\end{figure}
 
 
 \section*{Kết luận chương}

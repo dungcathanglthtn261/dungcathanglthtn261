@@ -1,0 +1,14 @@
+flowchart TD
+  A([Display Task]) --> B["lcd16x02_init qua I2C2<br/>hiện 'Smart Irrigation' 800 ms"]
+  B --> C{"LCD chưa sẵn sàng và<br/>đã qua 2000 ms?"}
+  C -- Có --> D["lcd16x02_init lại"]
+  C -- Không --> E
+  D --> E["Khóa Mutex, ghi lcd_address<br/>sao chép dữ liệu, mở Mutex"]
+  E --> F{"sensor_valid?"}
+  F -- Có --> G["Dòng 1: SOIL xx% SET yy%"]
+  F -- Không --> H["Dòng 1: SOIL ERR SET yy%"]
+  G --> I["Dòng 2: AUTO / MAN / IDLE / ERR, PUMP"]
+  H --> I
+  I --> J["Ghi 2 dòng lên LCD<br/>(bỏ qua nếu chưa sẵn sàng)"]
+  J --> K["osDelay 200 ms"]
+  K --> C

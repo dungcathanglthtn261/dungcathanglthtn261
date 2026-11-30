@@ -215,15 +215,13 @@ một số hạn chế cần được cải thiện.
 \subsection{Hạn chế về phần mềm}
 
 \begin{itemize}
-    \item Chu kỳ thực tế của các tác vụ
-    sử dụng osDelay() còn phụ thuộc
+    \item Chu kỳ thực tế của bốn tác vụ (trừ Sensor Task) sử dụng osDelay() còn phụ thuộc
     vào thời gian thực thi.
 
     \item ADC sử dụng phương pháp Polling,
     chưa sử dụng DMA.
 
-    \item Bộ đếm sự kiện chưa lưu được
-    thứ tự giữa các loại sự kiện khác nhau.
+    \item Hàng đợi sự kiện giới hạn 32 phần tử; sự kiện mới bị bỏ khi hàng đợi đầy.
 
     \item Chưa có cơ chế giới hạn thời gian
     hoạt động liên tục của máy bơm.
@@ -266,9 +264,7 @@ hoàn thiện theo các hướng sau:
     thời gian hoạt động của máy bơm.
 
     \item \textbf{Tối ưu FreeRTOS:}
-    Sử dụng vTaskDelayUntil() cho tác vụ
-    định kỳ, Message Queue để quản lý
-    sự kiện và ADC kết hợp DMA.
+    Mở rộng vTaskDelayUntil() cho các tác vụ định kỳ còn lại và dùng ADC kết hợp DMA.
 
     \item \textbf{Mở rộng khả năng lưu trữ:}
     Lưu ngưỡng độ ẩm vào bộ nhớ không

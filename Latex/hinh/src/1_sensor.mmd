@@ -1,0 +1,14 @@
+flowchart TD
+  A([Sensor Task]) --> B["Hiệu chỉnh ADC1<br/>lưu mốc thời gian đánh thức"]
+  B --> C["Đọc PA0 8 lần, lấy trung bình raw"]
+  C --> D{"Đọc ADC thành công?"}
+  D -- Không --> E["ok = false"]
+  D -- Có --> F{"raw trong khoảng hợp lệ<br/>(mốc ± 300)?"}
+  F -- Không --> E
+  F -- Có --> G["Quy đổi % theo DRY/WET<br/>giới hạn 0..100, ok = true"]
+  E --> H["Khóa Mutex"]
+  G --> H
+  H --> I["Nếu ok: ghi soil_percent<br/>Ghi sensor_valid, soil_raw, adc_valid<br/>(chế độ hiệu chuẩn: nạp thêm mẫu)"]
+  I --> J["Mở Mutex"]
+  J --> K["vTaskDelayUntil: chu kỳ 1000 ms"]
+  K --> C

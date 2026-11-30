@@ -1,0 +1,14 @@
+flowchart TD
+  A["ỨNG DỤNG<br/>irrigation_control, soil_calibration"]
+  T["TÁC VỤ FreeRTOS (freertos.c)<br/>Button, Sensor, Control, Display, UART"]
+  S["DỊCH VỤ<br/>input_events, uart_comm"]
+  D["DRIVER<br/>soil_sensor, button, relay_pump, lcd16x02, usb_cdc"]
+  H["STM32 HAL, CMSIS, cấu hình CubeMX (adc, i2c, gpio)"]
+  W["PHẦN CỨNG: STM32F103C8T6, cảm biến, relay, LCD, USB"]
+  T --> A
+  T --> S
+  T --> D
+  A --> D
+  S --> D
+  D --> H
+  H --> W

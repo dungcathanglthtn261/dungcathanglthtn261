@@ -249,17 +249,20 @@
     \begin{columns}[c]
         \begin{column}{0.54\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{System_architecture.png}
+            \includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{sw_layers.png}
             \par\vspace{0.1cm}
             {\footnotesize Kiến trúc phần mềm theo mô-đun}
         \end{column}
         \begin{column}{0.44\textwidth}
             \begin{block}{Cấu trúc phân lớp}
+                \footnotesize
                 \begin{itemize}
-                    \item \textbf{Hardware / HAL:} STM32 HAL \& CMSIS (ADC, GPIO, I2C2, USB CDC, SysTick).
-                    \item \textbf{Drivers:} \texttt{soil\_sensor}, \texttt{button}, \texttt{relay\_pump}, \texttt{lcd16x02}.
-                    \item \textbf{Middleware:} FreeRTOS (CMSIS-RTOS, 5 task + Mutex).
-                    \item \textbf{Application:} \texttt{Task\_Control} (FSM, Hysteresis, bộ đếm sự kiện).
+                    \item \textbf{Tác vụ:} FreeRTOS (CMSIS-RTOS, 5 task + Mutex).
+                    \item \textbf{Application:} \texttt{irrigation\_control} (FSM, Hysteresis).
+                    \item \textbf{Dịch vụ:} \texttt{input\_events}, \texttt{uart\_comm}.
+                    \item \textbf{Driver:} \texttt{soil\_sensor}, \texttt{button}, \texttt{relay\_pump}, \texttt{lcd16x02}, \texttt{usb\_cdc}.
+                    \item \textbf{HAL / CMSIS:} ADC, GPIO, I2C2.
+                    \item \textbf{Tái sử dụng:} tách \texttt{.h/.c}, cấu hình tập trung, callback, chung hàng đợi sự kiện.
                 \end{itemize}
             \end{block}
         \end{column}
@@ -314,7 +317,7 @@
         \small
         \begin{tabular}{@{}lccc@{}}
             \toprule
-            \textbf{Tác vụ (Task)} & \textbf{osDelay (ms)} & \textbf{Mức ưu tiên} & \textbf{Stack (word)} \\
+            \textbf{Tác vụ (Task)} & \textbf{Chu kỳ (ms)} & \textbf{Mức ưu tiên} & \textbf{Stack (word)} \\
             \midrule
             \texttt{Button Task} & 20 & Normal & 128 \\
             \texttt{Sensor Task} & 1000 & Normal & 128 \\
@@ -326,7 +329,7 @@
     \end{table}
     \vspace{0.2cm}
     \begin{itemize}
-        \item Bộ lập lịch \textbf{Preemptive}, tần số tick $1000\text{ Hz}$.
+        \item Bộ lập lịch \textbf{Preemptive}, tick $1000\text{ Hz}$; Sensor dùng \texttt{vTaskDelayUntil()}.
         \item \texttt{Control Task} có ưu tiên cao nhất để đảm bảo quyết định đóng/ngắt bơm kịp thời.
         \item \texttt{Button Task} chu kỳ ngắn ($20\text{ ms}$) để phản hồi nút nhấn nhanh và chống dội.
         \item \texttt{Display} và \texttt{UART} ưu tiên thấp hơn vì chỉ phục vụ hiển thị/giám sát.
@@ -346,11 +349,11 @@
             \end{block}
         \end{column}
         \begin{column}{0.48\textwidth}
-            \begin{block}{Cơ chế bộ đếm sự kiện}
+            \begin{block}{Hàng đợi sự kiện (FIFO)}
                 \begin{itemize}
                     \item \texttt{Button Task} và ngắt \texttt{UART RX} không trực tiếp đổi trạng thái bơm.
-                    \item Thay vào đó, tăng bộ đếm sự kiện (\texttt{mode}, \texttt{up}, \texttt{down}, \texttt{pump}).
-                    \item \texttt{Control Task} đọc và tiêu thụ sự kiện để cập nhật FSM đồng nhất.
+                    \item Thay vào đó, đưa sự kiện vào queue FreeRTOS 32 phần tử.
+                    \item \texttt{Control Task} lấy sự kiện theo đúng thứ tự để cập nhật FSM.
                 \end{itemize}
             \end{block}
         \end{column}
@@ -364,7 +367,7 @@
             \item \textbf{Driver cảm biến (\texttt{soil\_sensor}):} Đọc ADC polling 8 lần, tính trung bình, kiểm tra biên hợp lệ và ánh xạ $0\text{--}100\%$.
             \item \textbf{Driver nút nhấn (\texttt{button}):} Đọc trạng thái GPIO PB5--PB8 (active-low), lọc chống dội phần mềm theo chu kỳ $20\text{ ms}$ và phát hiện sườn nhấn.
             \item \textbf{Driver relay (\texttt{relay\_pump}):} Điều khiển chân PA4 (Active-High), khởi tạo ở mức LOW (tắt bơm) khi cấp nguồn.
-            \item \textbf{Driver LCD1602 (\texttt{lcd16x02}):} Giao tiếp I\textsuperscript{2}C2 qua PCF8574 (HW-061), tự quét địa chỉ và phục hồi bus khi treo, hiển thị 2 dòng.
+            \item \textbf{Driver LCD1602 (\texttt{lcd16x02}):} Giao tiếp I\textsuperscript{2}C2 qua PCF8574 (HW-061), tự quét địa chỉ, khởi tạo lại I\textsuperscript{2}C khi lỗi, hiển thị 2 dòng.
         \end{itemize}
     \end{block}
 \end{frame}
@@ -530,7 +533,7 @@
             \begin{alertblock}{Hạn chế hiện tại}
                 \begin{itemize}
                     \item Chưa có đầy đủ số liệu đo đạc trên mạch thật.
-                    \item ADC dùng Polling (chưa DMA); dùng \texttt{osDelay()} thay vì \texttt{vTaskDelayUntil()}.
+                    \item ADC dùng Polling (chưa DMA); chỉ Sensor Task dùng \texttt{vTaskDelayUntil()}.
                     \item Chưa lưu ngưỡng vào Flash/EEPROM; chưa có cảm biến mực nước và giới hạn thời gian bơm.
                 \end{itemize}
             \end{alertblock}
@@ -543,7 +546,7 @@
     \begin{block}{Hướng phát triển trong tương lai}
         \begin{itemize}
             \item \textbf{Phần cứng:} Gia công PCB, hiệu chuẩn cảm biến thực tế, bổ sung cảm biến mực nước/lưu lượng.
-            \item \textbf{Phần mềm:} Dùng \texttt{vTaskDelayUntil()}, ADC + DMA, Message Queue, Watchdog Timer và lưu ngưỡng vào bộ nhớ không mất dữ liệu.
+            \item \textbf{Phần mềm:} Áp dụng \texttt{vTaskDelayUntil()} cho các task còn lại, ADC + DMA, Watchdog Timer và lưu ngưỡng vào bộ nhớ không mất dữ liệu.
             \item \textbf{Mở rộng:} Tích hợp Wi-Fi/IoT giám sát từ xa và tưới nhiều khu vực cây trồng.
         \end{itemize}
     \end{block}

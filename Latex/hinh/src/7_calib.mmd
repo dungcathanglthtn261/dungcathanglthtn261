@@ -1,0 +1,14 @@
+flowchart TD
+  A([Chế độ hiệu chuẩn<br/>SOIL_SENSOR_CALIBRATED = 0]) --> B["IDLE: bơm OFF, chờ nhấn UP"]
+  B --> C["Nhấn UP: xóa phiên cũ, vào SETTLING"]
+  C --> D{"Đủ 20 s?"}
+  D -- Không --> D
+  D -- Có --> E["SAMPLING: nhận mẫu từ Sensor Task"]
+  E --> F{"Mẫu hợp lệ và cách<br/>mẫu trước ≥ 1 s?"}
+  F -- Không --> E
+  F -- Có --> G["Lưu mẫu, count = count + 1"]
+  G --> H{"count = 60?"}
+  H -- Không --> E
+  H -- Có --> I["Sắp xếp, tính MIN, MAX, AVG, MED"]
+  I --> J["DONE: LCD xoay vòng kết quả mỗi 2 s<br/>không tự ghi mốc DRY/WET"]
+  J -- Nhấn UP --> C

@@ -1,0 +1,11 @@
+flowchart TD
+  A([UART Task]) --> B["uart_comm_init: usb_cdc_init<br/>đăng ký callback nhận"]
+  B --> C["Khóa Mutex, sao chép dữ liệu, mở Mutex"]
+  C --> D{"USB đã được<br/>máy tính cấu hình?"}
+  D -- Không --> H
+  D -- Có --> E["snprintf: SOIL ADC ADC_OK<br/>SET MODE PUMP LCD"]
+  E --> F{"Lần gửi trước<br/>đã xong?"}
+  F -- Chưa --> H
+  F -- Rồi --> G["usb_cdc_transmit: gửi không chặn qua EP1 IN"]
+  G --> H["osDelay 1000 ms"]
+  H --> C

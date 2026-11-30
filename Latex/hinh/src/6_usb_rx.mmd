@@ -1,0 +1,18 @@
+flowchart TD
+  A([Ngắt USB_LP_CAN1_RX0]) --> B["usb_cdc_irq_handler"]
+  B --> C{"Có dữ liệu ở EP3 OUT<br/>và đã có callback?"}
+  C -- Không --> Z([Thoát ngắt])
+  C -- Có --> D["uart_comm_on_usb_rx: lấy byte kế tiếp"]
+  D --> E{"Ký tự?"}
+  E -- m, M --> F["BUTTON_MODE"]
+  E -- p, P --> G["BUTTON_PUMP"]
+  E -- + --> H["BUTTON_UP"]
+  E -- − --> I["BUTTON_DOWN"]
+  E -- Khác --> K
+  F --> J["input_events_post: xQueueSendFromISR<br/>đầy hàng đợi thì bỏ sự kiện mới"]
+  G --> J
+  H --> J
+  I --> J
+  J --> K{"Còn byte?"}
+  K -- Có --> D
+  K -- Không --> Z
