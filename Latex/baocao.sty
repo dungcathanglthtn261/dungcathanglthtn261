@@ -12,7 +12,9 @@
 % ---------- 3.2 Font Times New Roman 13 pt, dòng 1,5 lines, cách đoạn 6+6 pt ----------
 \RequirePackage[fontsize=13pt]{scrextend}
 \RequirePackage{fontspec}
-\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+  \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{%
+    \IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{\setmainfont{Noto Serif}}}}
 \RequirePackage[vietnamese]{babel}
 \RequirePackage{setspace}
 \setstretch{1.44}% ≈ "1.5 lines" của Word với TNR 13 pt

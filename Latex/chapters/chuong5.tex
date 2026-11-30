@@ -82,7 +82,9 @@ trực quan của hệ thống tưới cây thông minh.
 
 Mô hình gồm STM32 Blue Pill, cảm biến
 độ ẩm đất điện dung, LCD1602, bốn nút
-nhấn, relay, máy bơm DC và nguồn cấp.
+nhấn, relay, máy bơm DC và nguồn cấp
+(xây dựng theo cấu hình phần cứng mô phỏng ban đầu trước khi chuyển sang
+cảm biến MH-Sensor-Series, LCD I\textsuperscript{2}C và USB CDC ở Chương 3).
 
 Các chân kết nối tương ứng với thiết kế
 phần cứng đã trình bày trong Chương 3.
@@ -370,6 +372,10 @@ STM32 HAL F1.
         \\ \hline
     \end{tabular}
 \end{table}
+
+Các mô hình ngoại vi dưới đây phục vụ kịch bản kiểm thử Renode
+trên nền firmware trước khi chuyển đổi sang LCD I\textsuperscript{2}C
+và USB CDC; các giá trị ngưỡng và ngõ ra phản ánh đúng bản firmware tại thời điểm mô phỏng.
 
 Các mô hình ngoại vi chỉ mô phỏng
 những hành vi cần thiết cho chương

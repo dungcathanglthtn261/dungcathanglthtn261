@@ -231,13 +231,13 @@ thông số hoạt động của hệ thống, bao gồm:
 
 \subsection{Giao tiếp với máy tính}
 
-Hệ thống sử dụng ngoại vi USART2 để truyền và nhận
-dữ liệu với máy tính. Tốc độ truyền được thiết lập
-là 115200 baud, với định dạng khung truyền 8N1.
+Hệ thống sử dụng giao tiếp USB CDC (Virtual COM Port) qua cổng
+USB-C trên Blue Pill (\texttt{PA11/PA12}) để truyền và nhận dữ liệu
+với máy tính, mô phỏng cổng nối tiếp chuẩn 115200 baud, khung 8N1.
 
-Thông tin trạng thái của hệ thống được gửi định kỳ
-đến máy tính. Ngoài ra, người sử dụng có thể gửi
-các lệnh điều khiển thông qua UART.
+Thông tin trạng thái của hệ thống được gửi định kỳ đến máy tính.
+Ngoài ra, người sử dụng có thể gửi các lệnh điều khiển thông qua
+cổng COM ảo này.
 
 \begin{table}[H]
     \centering
@@ -412,31 +412,16 @@ Cấu hình xung clock được thực hiện trong hàm
 
 \section{CẢM BIẾN ĐỘ ẨM ĐẤT VÀ ADC}
 
-\subsection{Nguyên lý cảm biến độ ẩm điện dung}
+\subsection{Nguyên lý cảm biến độ ẩm đất (MH-Sensor-Series)}
 
-Cảm biến độ ẩm điện dung hoạt động dựa trên
-sự thay đổi đặc tính điện môi của đất khi
-hàm lượng nước thay đổi.
+Hệ thống sử dụng module cảm biến độ ẩm đất MH-Sensor-Series
+gồm đầu dò 2 chân cắm đất và mạch khuếch đại/so sánh LM393.
 
-Điện dung của tụ điện phẳng lý tưởng được
-biểu diễn bởi:
-
-\begin{equation}
-    C=\varepsilon_0\varepsilon_r\frac{A}{d}
-\end{equation}
-
-Trong đó $A$ là diện tích bản cực, $d$ là
-khoảng cách giữa hai bản cực và
-$\varepsilon_r$ là hằng số điện môi tương đối.
-
-Mạch điện tử của cảm biến chuyển đổi sự thay
-đổi điện dung thành tín hiệu điện áp tương tự.
-
-So với cảm biến điện trở, cảm biến điện dung
-có ưu điểm là hạn chế hiện tượng ăn mòn điện cực.
-
-Trong hệ thống, tín hiệu analog được đưa vào
-chân PA0 của STM32 và được chuyển đổi bằng ADC1.
+Khi độ ẩm đất tăng, độ dẫn điện giữa hai điện cực đầu dò tăng,
+làm điện áp ngõ ra analog (\texttt{AO}) giảm xuống; khi đất khô,
+điện áp \texttt{AO} tăng lên. Ngõ ra số \texttt{DO} được để trống,
+chỉ sử dụng tín hiệu tương tự \texttt{AO} đưa vào chân \texttt{PA0}
+(\texttt{ADC1\_IN0}) của STM32 để đọc giá trị định lượng bằng ADC1.
 
 \subsection{Nguyên lý chuyển đổi ADC}
 
@@ -479,15 +464,15 @@ Hai điểm hiệu chuẩn được thiết lập trong
 file \texttt{app\_config.h}:
 
 \begin{itemize}
-    \item Đất khô: $ADC_{\mathrm{dry}}=3164$.
-    \item Đất ướt: $ADC_{\mathrm{wet}}=1576$.
+    \item Đất khô: $ADC_{\mathrm{dry}}=1939$.
+    \item Đất ướt: $ADC_{\mathrm{wet}}=1600$.
 \end{itemize}
 
 Độ ẩm được xác định bằng nội suy tuyến tính:
 
 \begin{equation}
     H=
-    \frac{3164-ADC_{\mathrm{avg}}}{1588}
+    \frac{1939-ADC_{\mathrm{avg}}}{339}
     \times100
 \end{equation}
 
@@ -501,12 +486,12 @@ trong khoảng từ 0 đến 100\%.
         \hline
         \textbf{ADC} & \textbf{Độ ẩm} &
         \textbf{Ý nghĩa} \\ \hline
-        3164 & 0\% & Điểm đất khô \\ \hline
-        2690 & 29\% & Độ ẩm thấp \\ \hline
-        2500 & 41\% & Độ ẩm trung bình thấp \\ \hline
-        2370 & 50\% & Trung điểm thang đo \\ \hline
-        2052 & 70\% & Độ ẩm cao \\ \hline
-        1576 & 100\% & Điểm đất ướt \\ \hline
+        1939 & 0\% & Điểm đất khô \\ \hline
+        1840 & 29\% & Độ ẩm thấp \\ \hline
+        1800 & 41\% & Độ ẩm trung bình thấp \\ \hline
+        1770 & 50\% & Trung điểm thang đo \\ \hline
+        1702 & 70\% & Độ ẩm cao \\ \hline
+        1600 & 100\% & Điểm đất ướt \\ \hline
     \end{tabular}
 \end{table}
 
@@ -524,7 +509,7 @@ trong khoảng từ 0 đến 100\%.
     \draw[blue,very thick]
         (0.5,4)--(2,4)--(8,0)--(9.5,0);
 
-    \foreach \x/\v in {2/1576,5/2370,8/3164}{
+    \foreach \x/\v in {2/1600,5/1770,8/1939}{
         \draw[dashed,gray] (\x,0)--(\x,4);
         \node[below] at (\x,0) {\v};
     }
@@ -548,13 +533,13 @@ Firmware sử dụng dung sai 300 đơn vị ADC
 Khoảng ADC hợp lệ:
 
 \begin{equation}
-    1576-300\leq ADC_{\mathrm{avg}}\leq3164+300
+    1600-300\leq ADC_{\mathrm{avg}}\leq1939+300
 \end{equation}
 
 Hay:
 
 \begin{equation}
-    1276\leq ADC_{\mathrm{avg}}\leq3464
+    1300\leq ADC_{\mathrm{avg}}\leq2239
 \end{equation}
 
 Nếu giá trị nằm ngoài khoảng trên hoặc quá
@@ -594,7 +579,8 @@ nguyên tắc Active Low.
 \subsection{GPIO đầu ra}
 
 Relay được điều khiển thông qua chân PA4
-và hoạt động theo nguyên tắc kích mức thấp.
+và hoạt động theo nguyên tắc kích mức cao (Active-High),
+được khởi tạo ở mức LOW khi bật nguồn.
 
 \begin{table}[H]
     \centering
@@ -603,8 +589,8 @@ và hoạt động theo nguyên tắc kích mức thấp.
         \hline
         \textbf{PA4} & \textbf{Relay} &
         \textbf{Máy bơm} \\ \hline
-        LOW & Kích hoạt & ON \\ \hline
-        HIGH & Không kích hoạt & OFF \\ \hline
+        HIGH & Kích hoạt & ON \\ \hline
+        LOW & Không kích hoạt & OFF \\ \hline
     \end{tabular}
 \end{table}
 
@@ -634,55 +620,28 @@ Một sự kiện nhấn được tạo ra khi trạng thái
 ổn định chuyển sang mức LOW.
 
 
-\section{GIAO TIẾP UART VÀ NGẮT}
+\section{GIAO TIẾP USB CDC VÀ NGẮT}
 
-\subsection{Nguyên lý UART}
+\subsection{Nguyên lý giao tiếp USB CDC (Virtual COM Port)}
 
-UART là phương thức truyền dữ liệu nối tiếp
-không đồng bộ, sử dụng các đường tín hiệu TX,
-RX và điện thế tham chiếu GND.
-
-Hai thiết bị giao tiếp cần thống nhất tốc độ
-baud và định dạng khung truyền \cite{lecture}.
-
-Hệ thống sử dụng USART2 với các thông số:
+Thay vì dùng bộ chuyển đổi USB--UART rời qua chân \texttt{PA2/PA3},
+hệ thống tận dụng ngoại vi USB Full-Speed tích hợp trên STM32F103C8
+(chuẩn lớp CDC ACM) để tạo cổng COM ảo trực tiếp qua cổng USB-C
+trên Blue Pill.
 
 \begin{table}[H]
     \centering
-    \caption{Cấu hình USART2}
+    \caption{Cấu hình USB CDC Virtual COM Port}
     \begin{tabular}{|l|l|}
         \hline
         \textbf{Thông số} & \textbf{Giá trị} \\ \hline
-        Baud rate & 115200 baud \\ \hline
-        Data bit & 8 bit \\ \hline
-        Parity & None \\ \hline
-        Stop bit & 1 bit \\ \hline
-        TX & PA2 \\ \hline
-        RX & PA3 \\ \hline
+        Chuẩn giao tiếp & USB 2.0 Full-Speed CDC ACM \\ \hline
+        Clock USB & 48 MHz (PLL 72 MHz / 1,5) \\ \hline
+        VID / PID & \texttt{0x0483} / \texttt{0x5740} \\ \hline
+        Line coding mặc định & 115200 baud, 8N1 \\ \hline
+        USB D$-$ / D$+$ & PA11 / PA12 \\ \hline
     \end{tabular}
 \end{table}
-
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=0.98\linewidth]
-        {hinh/Uart.png}
-    \caption{Cấu trúc khung truyền dữ liệu UART 8N1}
-    \label{fig:uart_frame}
-\end{figure}
-
-Thời gian truyền một bit:
-
-\begin{equation}
-    T_{\mathrm{bit}}=\frac{1}{115200}
-    \approx8,68\,\mu\mathrm{s}
-\end{equation}
-
-Thời gian truyền một khung dữ liệu 8N1:
-
-\begin{equation}
-    T_{\mathrm{frame}}=10T_{\mathrm{bit}}
-    \approx86,81\,\mu\mathrm{s}
-\end{equation}
 
 \subsection{Truyền nhận dữ liệu bằng ngắt}
 
@@ -694,52 +653,52 @@ NVIC thực hiện quản lý và phân phối các yêu
 cầu ngắt đến bộ xử lý Cortex-M3
 \cite{lecture}.
 
-Firmware sử dụng hai hàm HAL:
+Firmware sử dụng driver \texttt{usb\_cdc} kết hợp với ngắt
+\texttt{USB\_LP\_CAN1\_RX0\_IRQHandler()}:
 
 \begin{itemize}
-    \item \texttt{HAL\_UART\_Transmit\_IT()}:
-    truyền dữ liệu bằng ngắt.
+    \item \texttt{usb\_cdc\_transmit()}:
+    truyền chuỗi trạng thái không chặn qua endpoint Bulk IN (\texttt{EP1}).
 
-    \item \texttt{HAL\_UART\_Receive\_IT()}:
-    nhận dữ liệu bằng ngắt.
+    \item \texttt{usb\_cdc\_rx\_callback\_t}:
+    hàm callback nhận dữ liệu từ endpoint Bulk OUT (\texttt{EP3}) trong ngắt.
 \end{itemize}
 
 Khi nhận được một ký tự, hàm callback cập
-nhật bộ đếm sự kiện tương ứng để Control
-Task xử lý.
+nhật bộ đếm sự kiện tương ứng qua \texttt{input\_events\_post()}
+để Control Task xử lý.
 
 Phương pháp này giúp giảm thời gian chờ
-truyền nhận UART trong các tác vụ.
+truyền nhận và loại bỏ nhu cầu mạch chuyển đổi USB--UART ngoài.
 
 
-\section{MÀN HÌNH LCD1602}
+\section{MÀN HÌNH LCD1602 I\textsuperscript{2}C}
 
 LCD1602 là màn hình ký tự gồm hai hàng,
 mỗi hàng hiển thị tối đa 16 ký tự.
 
-Trong đề tài, LCD sử dụng giao tiếp
-song song 4 bit nhằm tiết kiệm chân GPIO.
+Trong đề tài, LCD sử dụng module chuyển đổi I\textsuperscript{2}C
+KVSUN HW-061 (IC mở rộng chân PCF8574) nối vào bus \textbf{I2C2}
+của STM32 ở tốc độ 100 kHz nhằm tối giản số dây kết nối còn 4 dây
+qua header \texttt{J6}.
 
 \begin{table}[H]
     \centering
-    \caption{Các tín hiệu giao tiếp LCD}
-    \begin{tabular}{|c|p{9cm}|}
+    \caption{Các tín hiệu giao tiếp LCD I\textsuperscript{2}C}
+    \begin{tabular}{|c|c|p{7.5cm}|}
         \hline
-        \textbf{Tín hiệu} &
+        \textbf{Tín hiệu} & \textbf{Chân STM32} &
         \textbf{Chức năng} \\ \hline
-        RS & Chọn thanh ghi lệnh hoặc dữ liệu. \\ \hline
-        RW & Chọn chế độ đọc hoặc ghi. \\ \hline
-        E & Tín hiệu cho phép LCD nhận dữ liệu. \\ \hline
-        D4--D7 & Bốn đường truyền dữ liệu. \\ \hline
+        SCL & PB10 (I2C2\_SCL) & Xung nhịp đồng bộ I\textsuperscript{2}C (5V-tolerant, open-drain). \\ \hline
+        SDA & PB11 (I2C2\_SDA) & Đường truyền dữ liệu hai chiều I\textsuperscript{2}C. \\ \hline
+        VCC / GND & 5V / GND & Cấp nguồn 5V cho LCD và đèn nền. \\ \hline
     \end{tabular}
 \end{table}
 
-Chân RW được nối GND để LCD hoạt động
-ở chế độ ghi.
-
-Mỗi byte dữ liệu được chia thành hai
-phần 4 bit. Bốn bit cao được truyền trước,
-sau đó truyền bốn bit thấp.
+PCF8574 nhận từng byte qua I\textsuperscript{2}C và điều khiển
+các chân \texttt{RS}, \texttt{RW}, \texttt{E}, đèn nền (\texttt{BL})
+cùng 4 đường dữ liệu \texttt{D4--D7} của LCD ở chế độ 4 bit
+(4 bit cao truyền trước, 4 bit thấp truyền sau).
 
 Màn hình được sử dụng để hiển thị độ ẩm,
 ngưỡng cài đặt, chế độ hoạt động và
@@ -1104,28 +1063,28 @@ cho quá trình kiểm thử.
 % CHƯƠNG 3
 % ==================================================
 
-\input{chuong3}
+\input{chapters/chuong3}
 
 
 % ==================================================
 % CHƯƠNG 4
 % ==================================================
 
-\input{chuong4}
+\input{chapters/chuong4}
 
 
 % ==================================================
 % CHƯƠNG 5
 % ==================================================
 
-\input{chuong5}
+\input{chapters/chuong5}
 
 
 % ==================================================
 % CHƯƠNG 6
 % ==================================================
 
-\input{chuong6}
+\input{chapters/chuong6}
 
 
 % ==================================================
@@ -1133,6 +1092,6 @@ cho quá trình kiểm thử.
 % ==================================================
 
 \phansau
-\input{tailieuthamkhao}
+\input{chapters/tailieuthamkhao}
 
 \end{document}

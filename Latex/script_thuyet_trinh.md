@@ -8,22 +8,22 @@
 
 | Người trình bày | MSSV | Phần phụ trách | Các slide |
 |---|---|---|---|
-| **Người 1: Trịnh Đức Thắng** | 2313195 | Tổng quan đề tài & Thiết kế phần cứng | Slide 1 – 7 |
-| **Người 2: Trịnh Hoàng Dũng** | 2310575 | Kiến trúc phần mềm & FreeRTOS | Slide 8 – 14 |
-| **Người 3: Nguyễn Thanh Ca** | 2310321 | Mô phỏng, Kiểm thử & Kết luận | Slide 15 – 20 |
+| **Người 1: Trịnh Hoàng Dũng** | 2310575 | Tổng quan đề tài & Thiết kế phần cứng | Slide 1 – 7 |
+| **Người 2: Nguyễn Thanh Ca** | 2310321 | Kiến trúc phần mềm & FreeRTOS | Slide 8 – 14 |
+| **Người 3: Trịnh Đức Thắng** | 2313195 | Mô phỏng (Mokxi, Renode), Kiểm thử & Kết luận | Slide 15 – 20 |
 
 ---
 
-## Phần 1: Trịnh Đức Thắng (Slide 1 – 7, ~4.5 phút)
+## Phần 1: Trịnh Hoàng Dũng (Slide 1 – 7, ~4.5 phút)
 
 ### Slide 1 — Trang bìa
-> "Xin chào Thầy/Cô và các bạn. Hôm nay nhóm 5 lớp L01 xin phép được trình bày bài tập lớn môn Lập trình hệ thống nhúng với đề tài: **Hệ thống tưới cây thông minh sử dụng STM32 và FreeRTOS**. Nhóm em gồm 3 thành viên: em là Trịnh Đức Thắng, bạn Trịnh Hoàng Dũng và bạn Nguyễn Thanh Ca."
+> "Xin chào Thầy/Cô và các bạn. Hôm nay nhóm 5 lớp L01 xin phép được trình bày bài tập lớn môn Lập trình hệ thống nhúng với đề tài: **Hệ thống tưới cây thông minh sử dụng STM32 và FreeRTOS**. Nhóm em gồm 3 thành viên: em là Trịnh Hoàng Dũng, bạn Nguyễn Thanh Ca và bạn Trịnh Đức Thắng."
 
 ### Slide 2 — Nội dung trình bày
 > "Bài trình bày của nhóm gồm 3 phần chính:
 > - Phần 1: Tổng quan đề tài và thiết kế phần cứng do em trình bày.
-> - Phần 2: Kiến trúc phần mềm và FreeRTOS do bạn Dũng trình bày.
-> - Phần 3: Mô phỏng, kiểm thử và kết luận do bạn Ca trình bày."
+> - Phần 2: Kiến trúc phần mềm và FreeRTOS do bạn Ca trình bày.
+> - Phần 3: Mô phỏng trên Mokxi, kiểm thử firmware trên Renode và kết luận do bạn Thắng trình bày."
 
 ### Slide 3 — Đặt vấn đề & Mục tiêu đề tài
 > "Về đặt vấn đề: việc tưới cây thủ công phụ thuộc nhiều vào cảm tính, tốn thời gian theo dõi và dễ gây thiếu nước hoặc úng nước. Vì vậy, nhóm đặt mục tiêu xây dựng một hệ thống nhúng sử dụng vi điều khiển **STM32F103C8T6**, kết hợp hệ điều hành thời gian thực **FreeRTOS** để thu thập độ ẩm đất và điều khiển máy bơm tự động, ổn định, có tính mô-đun cao."
@@ -44,14 +44,14 @@
 ### Slide 7 — Thiết kế mạch in PCB 2 lớp
 > "Từ sơ đồ nguyên lý, nhóm thiết kế PCB 2 lớp kích thước 100 × 100 mm, mặt dưới phủ đồng GND, đường tín hiệu 0,5 mm và đường nguồn 1,0 mm. Kiểm tra DRC ghi nhận **0 lỗi**, chỉ còn 4 cảnh báo nhẹ về chữ silkscreen đè vùng mở solder mask.
 >
-> Tiếp theo, em xin mời bạn **Dũng** trình bày phần thiết kế phần mềm và FreeRTOS."
+> Tiếp theo, em xin mời bạn **Ca** trình bày phần thiết kế phần mềm và FreeRTOS."
 
 ---
 
-## Phần 2: Trịnh Hoàng Dũng (Slide 8 – 14, ~5 phút)
+## Phần 2: Nguyễn Thanh Ca (Slide 8 – 14, ~5 phút)
 
 ### Slide 8 — Kiến trúc phần mềm phân lớp
-> "Cảm ơn Thắng. Em là Trịnh Hoàng Dũng, xin tiếp tục với phần thiết kế phần mềm. Firmware được viết bằng C trên nền STM32 HAL và FreeRTOS theo kiến trúc 4 lớp rõ ràng như hình minh họa: lớp HAL phần cứng ở dưới cùng, tiếp đến là các driver ngoại vi độc lập, lớp middleware FreeRTOS quản lý 5 tác vụ và Mutex, cuối cùng là lớp ứng dụng `Task_Control` xử lý logic điều khiển."
+> "Cảm ơn Dũng. Em là Nguyễn Thanh Ca, xin tiếp tục với phần thiết kế phần mềm. Firmware được viết bằng C trên nền STM32 HAL và FreeRTOS theo kiến trúc 4 lớp rõ ràng như hình minh họa: lớp HAL phần cứng ở dưới cùng, tiếp đến là các driver ngoại vi độc lập, lớp middleware FreeRTOS quản lý 5 tác vụ và Mutex, cuối cùng là lớp ứng dụng `Task_Control` xử lý logic điều khiển."
 
 ### Slide 9 — Máy trạng thái hữu hạn (FSM)
 > "Để quản lý hành vi hệ thống chặt chẽ, nhóm áp dụng máy trạng thái hữu hạn FSM gồm 4 trạng thái:
@@ -81,14 +81,14 @@
 ### Slide 14 — Giao tiếp UART & Xử lý lệnh từ PC
 > "Cuối cùng ở phần mềm là giao tiếp UART cấu hình 115200 baud, 8N1. Mỗi giây `UART Task` gửi một bản tin trạng thái lên máy tính theo định dạng `SOIL | SET | MODE | PUMP`. Ở chiều ngược lại, ngắt UART RX nhận từng ký tự lệnh: `m` để đổi chế độ, `p` để bật/tắt bơm ở MANUAL, và `+`/`-` để tăng giảm ngưỡng 5%.
 >
-> Sau đây, em xin mời bạn **Ca** trình bày phần mô phỏng, kiểm thử và kết luận."
+> Sau đây, em xin mời bạn **Thắng** trình bày phần mô phỏng Mokxi, kiểm thử và kết luận."
 
 ---
 
-## Phần 3: Nguyễn Thanh Ca (Slide 15 – 20, ~4.5 phút)
+## Phần 3: Trịnh Đức Thắng (Slide 15 – 20, ~4.5 phút)
 
 ### Slide 15 — Mục tiêu & Phương pháp kiểm thử
-> "Cảm ơn Dũng. Em là Nguyễn Thanh Ca, xin trình bày phần mô phỏng, kiểm thử và đánh giá kết quả. Do điều kiện kiểm thử trên mạch thật chưa hoàn tất đầy đủ, nhóm kết hợp 2 môi trường mô phỏng bổ trợ cho nhau:
+> "Cảm ơn Ca. Em là Trịnh Đức Thắng, xin trình bày phần mô phỏng, kiểm thử và đánh giá kết quả. Do điều kiện kiểm thử trên mạch thật chưa hoàn tất đầy đủ, nhóm kết hợp 2 môi trường mô phỏng bổ trợ cho nhau:
 > - **Mokxi** trên trình duyệt để quan sát trực quan mạch điện, LCD và máy bơm.
 > - **Renode** để chạy trực tiếp file ELF firmware STM32 + FreeRTOS và kiểm thử qua terminal Hercules."
 

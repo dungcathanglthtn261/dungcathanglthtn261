@@ -36,7 +36,7 @@ và giao tiếp ngoại vi thành các thành phần
         {DRIVER -- Sensor, Button, Relay, LCD, UART};
 
     \node[b,fill=orange!10] (d) at (0,-4.5)
-        {STM32 HAL -- GPIO, ADC, USART, Timer};
+        {STM32 HAL \& CMSIS -- GPIO, ADC, I2C, USB, Timer};
 
     \node[b,fill=gray!15] (e) at (0,-6)
         {HARDWARE -- STM32F103C8T6 và ngoại vi};
@@ -68,16 +68,21 @@ Middlewares chứa mã nguồn FreeRTOS.
     \begin{tabular}{|p{0.37\linewidth}|p{0.51\linewidth}|}
         \hline
         \textbf{File} & \textbf{Chức năng} \\ \hline
-        \texttt{main.c} & Khởi tạo hệ thống. \\ \hline
+        \texttt{main.c} & Khởi tạo hệ thống và clock USB. \\ \hline
         \texttt{freertos.c} & Quản lý tác vụ và Mutex. \\ \hline
-        \texttt{app\_config.h} & Thông số cấu hình. \\ \hline
+        \texttt{app\_config.h} & Thông số cấu hình và mốc hiệu chuẩn. \\ \hline
         \texttt{app\_types.h} & Kiểu dữ liệu ứng dụng. \\ \hline
+        \texttt{app\_diagnostics.h} & Biến chẩn đoán khởi động và tác vụ. \\ \hline
         \texttt{soil\_sensor.c} & Đọc và xử lý ADC. \\ \hline
+        \texttt{soil\_calibration.c} & Thu thập 60 mẫu hiệu chuẩn cảm biến. \\ \hline
         \texttt{button.c} & Đọc và chống dội nút nhấn. \\ \hline
+        \texttt{input\_events.c} & Hàng đợi sự kiện điều khiển có thứ tự. \\ \hline
         \texttt{irrigation\_control.c} & FSM và Hysteresis. \\ \hline
-        \texttt{relay\_pump.c} & Điều khiển relay. \\ \hline
-        \texttt{lcd16x02.c} & Điều khiển LCD1602. \\ \hline
-        \texttt{uart\_comm.c} & Truyền nhận UART. \\ \hline
+        \texttt{relay\_pump.c} & Điều khiển relay kích mức cao. \\ \hline
+        \texttt{i2c.c} & Cấu hình và phục hồi bus I\textsuperscript{2}C2. \\ \hline
+        \texttt{lcd16x02.c} & Điều khiển LCD1602 qua PCF8574 I\textsuperscript{2}C. \\ \hline
+        \texttt{usb\_cdc.c} & Driver USB Full-Speed CDC ACM (PA11/PA12). \\ \hline
+        \texttt{uart\_comm.c} & Truyền nhận dữ liệu PC qua USB CDC. \\ \hline
     \end{tabular}
 \end{table}
 
@@ -85,9 +90,10 @@ Middlewares chứa mã nguồn FreeRTOS.
 \section{KHỞI TẠO HỆ THỐNG}
 
 Hàm main() thực hiện khởi tạo HAL, cấu hình
-xung clock hệ thống, GPIO, ADC1 và USART2.
-Sau đó, chương trình tạo Mutex, các tác vụ
-và khởi động bộ lập lịch FreeRTOS.
+xung clock hệ thống (72 MHz, USB 48 MHz), GPIO, ADC1 và I2C2.
+Sau đó, chương trình tắt relay an toàn, tạo Mutex, các tác vụ
+và khởi động bộ lập lịch FreeRTOS. Giao tiếp USB CDC được
+khởi tạo trong tác vụ UART thông qua \texttt{usb\_cdc\_init()}.
 
 \begin{figure}[!htbp]
     \centering
@@ -111,13 +117,13 @@ thay vì vòng lặp chính của chương trình.
     \begin{tabular}{|p{0.29\linewidth}|p{0.59\linewidth}|}
         \hline
         \textbf{Ngoại vi} & \textbf{Cấu hình} \\ \hline
-        System Clock & 72 MHz. \\ \hline
-        GPIO & Nút nhấn Input Pull-up, relay và LCD Output. \\ \hline
+        System Clock & 72 MHz (USB clock 48 MHz). \\ \hline
+        GPIO & Nút nhấn Input Pull-up, relay PA4 Output (LOW). \\ \hline
         ADC1 & Channel 0, PA0, 12 bit. \\ \hline
-        USART2 & 115200 baud, 8N1. \\ \hline
+        I2C2 & PB10 (SCL), PB11 (SDA), 100 kHz cho LCD HW-061. \\ \hline
+        USB CDC & PA11/PA12, Virtual COM Port (115200 8N1). \\ \hline
         SysTick & Tạo tick cho FreeRTOS. \\ \hline
         TIM2 & Cơ sở thời gian HAL. \\ \hline
-        DWT & Tạo trễ micro giây cho LCD. \\ \hline
     \end{tabular}
 \end{table}
 
@@ -460,8 +466,8 @@ hệ thống, giải phóng Mutex rồi truyền
 bản tin trạng thái đến máy tính.
 
 Khoảng thời gian chờ của tác vụ bằng
-1000 ms. Việc tiếp nhận lệnh UART được
-thực hiện thông qua ngắt USART2.
+1000 ms. Việc tiếp nhận lệnh từ máy tính được
+thực hiện thông qua ngắt USB (\texttt{USB\_LP\_CAN1\_RX0\_IRQHandler()}).
 
 \begin{figure}[!htbp]
     \centering
@@ -545,39 +551,25 @@ không giữ Mutex trong quá trình
 giao tiếp với thiết bị ngoại vi.
 
 
-\subsection{Cơ chế bộ đếm sự kiện}
+\subsection{Cơ chế hàng đợi sự kiện}
 
-Firmware sử dụng hai mảng bộ đếm riêng:
+Firmware sử dụng mô-đun \texttt{input\_events.c} để quản lý
+chung các sự kiện điều khiển phát sinh từ cả nút nhấn vật lý
+và cổng USB CDC.
 
 \begin{itemize}
-    \item \texttt{g\_button\_press\_count}:
-    ghi nhận sự kiện nút nhấn.
+    \item \texttt{input\_events\_post()}:
+    đẩy sự kiện (\texttt{BUTTON\_MODE}, \texttt{BUTTON\_UP},
+    \texttt{BUTTON\_DOWN}, \texttt{BUTTON\_PUMP}) vào hàng đợi vòng
+    an toàn trong vùng critical section (dùng được cả từ ngắt USB).
 
-    \item \texttt{g\_uart\_press\_count}:
-    ghi nhận sự kiện UART.
+    \item \texttt{input\_events\_consume()}:
+    được Control Task gọi để lấy lần lượt từng sự kiện theo đúng
+    thứ tự thời gian phát sinh.
 \end{itemize}
 
-Mỗi mảng gồm bốn phần tử tương ứng
-với bốn loại sự kiện điều khiển.
-
-Control Task sử dụng các bộ đếm cục bộ
-để xác định số sự kiện chưa xử lý.
-
-Trong trường hợp không xảy ra tràn,
-số sự kiện đang chờ được xác định:
-
-\begin{equation}
-    N_i=C_i-D_i
-\end{equation}
-
-Trong đó $C_i$ là số sự kiện phát sinh,
-$D_i$ là số sự kiện đã xử lý.
-
-Cơ chế này ghi nhận được nhiều sự kiện
-cùng loại nhưng không bảo toàn thứ tự
-thời gian giữa các loại sự kiện.
-Đây là điểm có thể cải tiến bằng
-Message Queue.
+Cơ chế hàng đợi chung này bảo toàn được thứ tự
+thời gian giữa sự kiện nút nhấn và lệnh từ máy tính.
 
 
 \section{THIẾT KẾ CÁC DRIVER}
@@ -595,9 +587,10 @@ ADC bằng các hàm HAL:
 \end{itemize}
 
 Chương trình lấy trung bình tám mẫu,
-kiểm tra khoảng hợp lệ từ 1276 đến
-3464 và chuyển đổi sang độ ẩm theo
-công thức ở Chương 2.
+kiểm tra khoảng hợp lệ từ 1300 đến
+2239 (ứng với $ADC_{\mathrm{wet}}=1600$,
+$ADC_{\mathrm{dry}}=1939$, dung sai 300) và
+chuyển đổi sang độ ẩm theo công thức ở Chương 2.
 
 Nếu một phép chuyển đổi thất bại hoặc
 giá trị trung bình không hợp lệ,
@@ -621,7 +614,7 @@ Sự kiện nhấn chỉ phát sinh khi trạng thái
 \subsection{Driver relay}
 
 Mô-đun relay\_pump.c điều khiển
-relay kích mức thấp tại chân PA4.
+relay kích mức cao (Active-High) tại chân PA4.
 
 \begin{table}[!htbp]
     \centering
@@ -630,77 +623,74 @@ relay kích mức thấp tại chân PA4.
     \begin{tabular}{|p{0.43\linewidth}|p{0.45\linewidth}|}
         \hline
         \textbf{Hàm} & \textbf{Chức năng} \\ \hline
-        \texttt{relay\_pump\_init()} & Khởi tạo relay. \\ \hline
+        \texttt{relay\_pump\_init()} & Khởi tạo relay ở mức LOW (tắt bơm). \\ \hline
         \texttt{relay\_pump\_set()} & Cập nhật đầu ra PA4. \\ \hline
         \texttt{relay\_pump\_is\_on()} &
         Đọc trạng thái điều khiển đã lưu. \\ \hline
     \end{tabular}
 \end{table}
 
-PA4 ở mức LOW tương ứng với bật bơm,
-mức HIGH tương ứng với tắt bơm.
+PA4 ở mức HIGH tương ứng với bật bơm,
+mức LOW tương ứng với tắt bơm.
 
 Trạng thái này phản ánh lệnh điều khiển,
 không phải phản hồi từ máy bơm thực tế.
 
 
-\subsection{Driver LCD1602}
+\subsection{Driver LCD1602 I\textsuperscript{2}C}
 
-Mô-đun lcd16x02.c sử dụng giao tiếp
-song song 4 bit. Mỗi byte được chia
-thành hai nibble, truyền bốn bit cao
-trước và bốn bit thấp sau.
+Mô-đun \texttt{lcd16x02.c} giao tiếp với màn hình LCD1602
+qua bus \textbf{I2C2} (\texttt{PB10=SCL}, \texttt{PB11=SDA}, 100 kHz)
+thông qua IC mở rộng chân PCF8574 trên module HW-061.
+Mỗi byte dữ liệu được gửi thành hai nibble qua các gói I\textsuperscript{2}C
+cùng bit điều khiển \texttt{RS}, \texttt{EN} và đèn nền (\texttt{BL}).
 
-Bộ đếm DWT tạo trễ phục vụ giao tiếp
-LCD. Với tần số CPU bằng 72 MHz,
-số chu kỳ cần thiết để tạo khoảng
-trễ $t_{\mu s}$ là:
+Khi khởi tạo, driver tự động quét dải địa chỉ 7-bit của
+PCF8574 (\texttt{0x20--0x27}) và PCF8574A (\texttt{0x38--0x3F}),
+lưu địa chỉ tìm được vào \texttt{lcd\_address} và hỗ trợ
+phục hồi bus I\textsuperscript{2}C (\texttt{i2c2\_recover\_bus()})
+khi gặp lỗi treo đường truyền.
 
-\begin{equation}
-    N_{\mathrm{cycle}}=72t_{\mu s}
-\end{equation}
-
-Các lệnh khởi tạo chính gồm 0x28
-để chọn chế độ 4 bit, 0x0C để
-bật hiển thị, 0x06 để tăng địa chỉ
-và 0x01 để xóa màn hình.
+Các lệnh khởi tạo chính gồm \texttt{0x28}
+để chọn chế độ 4 bit qua PCF8574, \texttt{0x0C} để
+bật hiển thị, \texttt{0x06} để tăng địa chỉ
+và \texttt{0x01} để xóa màn hình.
 
 
-\section{GIAO TIẾP UART}
+\section{GIAO TIẾP USB CDC}
 
 \subsection{Truyền dữ liệu trạng thái}
 
-USART2 hoạt động với tốc độ 115200 baud,
-định dạng khung 8N1.
+Giao tiếp máy tính sử dụng cổng USB-C qua driver
+\texttt{usb\_cdc.c} (chuẩn USB 2.0 Full-Speed CDC ACM,
+VID \texttt{0x0483}, PID \texttt{0x5740}).
 
-Mô-đun uart\_comm.c sử dụng bộ đệm
-truyền tĩnh 96 byte và cờ tx\_busy.
-
-Bản tin được định dạng bằng snprintf()
-và truyền bằng HAL\_UART\_Transmit\_IT().
+Mô-đun \texttt{uart\_comm.c} sử dụng bộ đệm
+truyền tĩnh 96 byte. Khi cổng USB CDC đã được
+máy tính nhận cấu hình (\texttt{usb\_cdc\_is\_ready()}),
+bản tin được định dạng bằng \texttt{snprintf()}
+và gửi không chặn qua \texttt{usb\_cdc\_transmit()}:
 
 \begin{verbatim}
-SOIL: 40% | SET: 60% | MODE: AUTO | PUMP: ON
+SOIL:40% ADC:1804 ADC_OK:1 SET:60% MODE:AUTO PUMP:ON LCD:0x27
 \end{verbatim}
 
-Khi quá trình truyền đang hoạt động,
-chương trình không ghi đè lên bộ đệm.
-Cờ bận được xóa khi quá trình truyền
-hoàn thành hoặc xảy ra lỗi.
+Driver \texttt{usb\_cdc.c} tự động chia nhỏ bản tin vượt quá
+64 byte theo kích thước gói tối đa của endpoint Bulk IN (\texttt{EP1}).
 
 
 \subsection{Nhận lệnh điều khiển}
 
-Chương trình nhận từng byte bằng
-HAL\_UART\_Receive\_IT().
+Dữ liệu từ máy tính gửi xuống endpoint Bulk OUT (\texttt{EP3})
+được xử lý trong ngắt \texttt{USB\_LP\_CAN1\_RX0\_IRQHandler()}
+và chuyển cho hàm callback \texttt{uart\_comm\_on\_usb\_rx()}.
 
-Hàm HAL\_UART\_RxCpltCallback()
-giải mã ký tự và tăng bộ đếm
-sự kiện tương ứng.
+Callback giải mã từng byte và gọi \texttt{input\_events\_post()}
+để đưa sự kiện tương ứng vào hàng đợi.
 
 \begin{table}[!htbp]
     \centering
-    \caption{Các lệnh điều khiển UART}
+    \caption{Các lệnh điều khiển qua USB CDC}
     \small
     \begin{tabular}{|c|p{0.32\linewidth}|p{0.36\linewidth}|}
         \hline
@@ -715,12 +705,8 @@ sự kiện tương ứng.
     \end{tabular}
 \end{table}
 
-Sau khi xử lý ký tự, chương trình tiếp
-tục khởi động quá trình nhận byte tiếp
-theo. Các hàm callback không thực hiện
-thao tác chờ Mutex.
-
-Control Task xử lý các lệnh UART
+Hàm callback chạy trong ngữ cảnh ngắt nên không chờ Mutex.
+Control Task lấy và xử lý các lệnh từ máy tính
 tương tự các sự kiện nút nhấn.
 
 

@@ -56,19 +56,19 @@
 \begin{frame}{Nội dung trình bày}
     \begin{block}{Phân công 3 phần chính}
         \begin{enumerate}
-            \item \textbf{Phần 1 -- Tổng quan \& Thiết kế phần cứng} \hfill \textit{(Trịnh Đức Thắng)}
+            \item \textbf{Phần 1 -- Tổng quan \& Thiết kế phần cứng} \hfill \textit{(Trịnh Hoàng Dũng)}
             \begin{itemize}
                 \item Đặt vấn đề, mục tiêu, yêu cầu chức năng
                 \item Sơ đồ khối, linh kiện, sơ đồ nguyên lý và PCB trên KiCad
             \end{itemize}
             \vspace{0.2cm}
-            \item \textbf{Phần 2 -- Thiết kế phần mềm \& FreeRTOS} \hfill \textit{(Trịnh Hoàng Dũng)}
+            \item \textbf{Phần 2 -- Thiết kế phần mềm \& FreeRTOS} \hfill \textit{(Nguyễn Thanh Ca)}
             \begin{itemize}
                 \item Kiến trúc phân lớp, máy trạng thái FSM và thuật toán Hysteresis
                 \item 5 tác vụ FreeRTOS, Mutex, Driver và giao tiếp UART
             \end{itemize}
             \vspace{0.2cm}
-            \item \textbf{Phần 3 -- Mô phỏng, Kiểm thử \& Kết luận} \hfill \textit{(Nguyễn Thanh Ca)}
+            \item \textbf{Phần 3 -- Mô phỏng, Kiểm thử \& Kết luận} \hfill \textit{(Trịnh Đức Thắng)}
             \begin{itemize}
                 \item Kết quả mô phỏng trên Mokxi, Renode và Hercules
                 \item Đánh giá tài nguyên, hạn chế và hướng phát triển
@@ -111,7 +111,7 @@
 \begin{frame}{Yêu cầu chức năng \& Phạm vi thực hiện}
     \begin{block}{Các chức năng chính của hệ thống}
         \begin{itemize}
-            \item \textbf{Đo độ ẩm đất:} Đọc tín hiệu ADC từ cảm biến điện dung, quy đổi $0\text{--}100\%$.
+            \item \textbf{Đo độ ẩm đất:} Đọc tín hiệu ADC từ cảm biến MH-Sensor-Series, quy đổi $0\text{--}100\%$.
             \item \textbf{Hai chế độ vận hành:}
             \begin{itemize}
                 \item \textbf{AUTO:} Tự động bật/tắt bơm theo ngưỡng cài đặt ($10\text{--}90\%$, bước $5\%$).
@@ -144,8 +144,8 @@
                     \textbf{Thành phần} & \textbf{Vai trò chính} \\
                     \midrule
                     STM32F103C8T6 & Vi điều khiển trung tâm \\
-                    Cảm biến điện dung & Đo độ ẩm (chống ăn mòn) \\
-                    LCD1602 & Hiển thị độ ẩm, mode, bơm \\
+                    MH-Sensor-Series & Đo độ ẩm đất (ngõ \texttt{AO} $\rightarrow$ ADC) \\
+                    LCD1602 I\textsuperscript{2}C (HW-061) & Hiển thị độ ẩm, mode, bơm \\
                     4 nút nhấn & MODE, UP, DOWN, PUMP \\
                     Module Relay 5V & Đóng/ngắt máy bơm DC \\
                     Diode 1N4007 & Chống xung ngược tải bơm \\
@@ -175,17 +175,16 @@
                     \textbf{Chân} & \textbf{Chức năng} \\
                     \midrule
                     PA0 & \texttt{SOIL\_ADC} (ADC1\_IN0) \\
-                    PA2 / PA3 & \texttt{USART2 TX / RX} \\
-                    PA4 & \texttt{RELAY\_IN} (điều khiển bơm) \\
-                    PB0, PB1 & \texttt{LCD\_RS}, \texttt{LCD\_E} \\
-                    PB10--PB13 & \texttt{LCD\_D4--D7} (4-bit) \\
+                    PA4 & \texttt{RELAY\_IN} (kích mức cao) \\
+                    PA11 / PA12 & \texttt{USB\_DM / USB\_DP} (USB CDC) \\
+                    PB10 / PB11 & \texttt{I2C2\_SCL / SDA} (LCD HW-061) \\
                     PB5--PB8 & 4 nút nhấn (Pull-up nội) \\
                     PA13/PA14 & \texttt{SWDIO/SWCLK} (nạp/debug) \\
                     \bottomrule
                 \end{tabular}
             \end{table}
             \vspace{0.1cm}
-            {\scriptsize \textit{Lưu ý:} Phiên bản phần cứng mới dùng LCD I\textsuperscript{2}C trên PB10/PB11.}
+            {\scriptsize \textit{Ghi chú:} Giao tiếp PC qua cổng USB-C (USB CDC), PA2/PA3 để trống.}
         \end{column}
     \end{columns}
 \end{frame}
@@ -236,7 +235,7 @@
         \begin{column}{0.44\textwidth}
             \begin{block}{Cấu trúc phân lớp}
                 \begin{itemize}
-                    \item \textbf{Hardware / HAL:} STM32 HAL (ADC, GPIO, USART2, SysTick).
+                    \item \textbf{Hardware / HAL:} STM32 HAL \& CMSIS (ADC, GPIO, I2C2, USB CDC, SysTick).
                     \item \textbf{Drivers:} \texttt{soil\_sensor}, \texttt{button}, \texttt{relay\_pump}, \texttt{lcd16x02}.
                     \item \textbf{Middleware:} FreeRTOS (CMSIS-RTOS, 5 task + Mutex).
                     \item \textbf{Application:} \texttt{Task\_Control} (FSM, Hysteresis, bộ đếm sự kiện).
@@ -343,24 +342,24 @@
         \begin{itemize}
             \item \textbf{Driver cảm biến (\texttt{soil\_sensor}):} Đọc ADC polling 8 lần, tính trung bình, kiểm tra biên hợp lệ và ánh xạ $0\text{--}100\%$.
             \item \textbf{Driver nút nhấn (\texttt{button}):} Đọc trạng thái GPIO PB5--PB8 (active-low), lọc chống dội phần mềm theo chu kỳ $20\text{ ms}$ và phát hiện sườn nhấn.
-            \item \textbf{Driver relay (\texttt{relay\_pump}):} Điều khiển chân PA4, cung cấp hàm bật/tắt bơm an toàn và khởi tạo ở trạng thái tắt khi cấp nguồn.
-            \item \textbf{Driver LCD1602 (\texttt{lcd16x02}):} Giao tiếp 4-bit (hoặc I\textsuperscript{2}C PCF8574 ở bản cập nhật phần cứng), hiển thị 2 dòng: độ ẩm/ngưỡng và chế độ/trạng thái bơm.
+            \item \textbf{Driver relay (\texttt{relay\_pump}):} Điều khiển chân PA4 (Active-High), khởi tạo ở mức LOW (tắt bơm) khi cấp nguồn.
+            \item \textbf{Driver LCD1602 (\texttt{lcd16x02}):} Giao tiếp I\textsuperscript{2}C2 qua PCF8574 (HW-061), tự quét địa chỉ và phục hồi bus khi treo, hiển thị 2 dòng.
         \end{itemize}
     \end{block}
 \end{frame}
 
 % SLIDE 14
-\begin{frame}{Giao tiếp UART \& Xử lý lệnh từ PC}
+\begin{frame}{Giao tiếp USB CDC \& Xử lý lệnh từ PC}
     \begin{columns}[T]
         \begin{column}{0.52\textwidth}
             \begin{block}{Truyền trạng thái định kỳ}
                 \begin{itemize}
-                    \item Cấu hình USART2: \textbf{115200 baud, 8N1}.
+                    \item USB CDC (Virtual COM Port): \textbf{115200 baud, 8N1} qua cổng USB-C (\texttt{PA11/PA12}).
                     \item \texttt{UART Task} gửi chuỗi trạng thái mỗi $1000\text{ ms}$:
                 \end{itemize}
                 \vspace{0.1cm}
                 \centering
-                \scriptsize\texttt{SOIL: 45\% | SET: 60\% | MODE: AUTO | PUMP: ON}
+                \scriptsize\texttt{SOIL:40\% ADC:1804 ADC\_OK:1 SET:60\% MODE:AUTO PUMP:ON LCD:0x27}
             \end{block}
         \end{column}
         \begin{column}{0.44\textwidth}
