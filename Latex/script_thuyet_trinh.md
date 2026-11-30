@@ -1,7 +1,8 @@
-# Kịch bản thuyết trình (3 người — 20 slides)
+# Kịch bản thuyết trình (3 người — 21 slides)
 
-**Đề tài:** Hệ thống tưới cây thông minh sử dụng STM32 và FreeRTOS  
-**Môn học:** Lập trình hệ thống nhúng (L01 — Nhóm 5)  
+**Đề tài:** Thiết bị đo độ ẩm đất và tự động tưới cây  
+**Môn học:** Lập trình hệ thống nhúng (Tổ 5 — Nhóm L01)  
+**GVHD:** Trần Phương Thảo  
 **Thời lượng dự kiến:** 12–15 phút (~4–5 phút/người)
 
 ## Phân công trình bày
@@ -10,14 +11,14 @@
 |---|---|---|---|
 | **Người 1: Trịnh Hoàng Dũng** | 2310575 | Tổng quan đề tài & Thiết kế phần cứng | Slide 1 – 7 |
 | **Người 2: Nguyễn Thanh Ca** | 2310321 | Kiến trúc phần mềm & FreeRTOS | Slide 8 – 14 |
-| **Người 3: Trịnh Đức Thắng** | 2313195 | Mô phỏng (Mokxi, Renode), Kiểm thử & Kết luận | Slide 15 – 20 |
+| **Người 3: Trịnh Đức Thắng** | 2313195 | Mô phỏng (Mokxi, Renode), Kiểm thử & Kết luận | Slide 15 – 21 |
 
 ---
 
 ## Phần 1: Trịnh Hoàng Dũng (Slide 1 – 7, ~4.5 phút)
 
 ### Slide 1 — Trang bìa
-> "Xin chào Thầy/Cô và các bạn. Hôm nay nhóm 5 lớp L01 xin phép được trình bày bài tập lớn môn Lập trình hệ thống nhúng với đề tài: **Hệ thống tưới cây thông minh sử dụng STM32 và FreeRTOS**. Nhóm em gồm 3 thành viên: em là Trịnh Hoàng Dũng, bạn Nguyễn Thanh Ca và bạn Trịnh Đức Thắng."
+> "Xin chào Cô và các bạn. Hôm nay Tổ 5, nhóm L01 xin phép được trình bày bài tập lớn môn Lập trình hệ thống nhúng với đề tài: **Thiết bị đo độ ẩm đất và tự động tưới cây**. Nhóm em gồm 3 thành viên: bạn Trịnh Đức Thắng, em là Trịnh Hoàng Dũng và bạn Nguyễn Thanh Ca."
 
 ### Slide 2 — Nội dung trình bày
 > "Bài trình bày của nhóm gồm 3 phần chính:
@@ -30,19 +31,21 @@
 
 ### Slide 4 — Yêu cầu chức năng & Phạm vi thực hiện
 > "Hệ thống đáp ứng 4 nhóm chức năng chính:
-> 1. Đo độ ẩm đất qua cảm biến điện dung và quy đổi về thang 0–100%.
-> 2. Vận hành ở 2 chế độ: **AUTO** (tự động tưới theo ngưỡng cài đặt từ 10–90%, bước 5%) và **MANUAL** (bật/tắt bơm thủ công).
-> 3. Hiển thị thông số lên màn hình LCD1602, đồng thời giao tiếp với máy tính qua UART 115200 baud để theo dõi và nhận lệnh điều khiển (`m`, `p`, `+`, `-`).
-> 4. Phát hiện lỗi cảm biến (trạng thái ERROR), tự ngắt bơm để đảm bảo an toàn và tự phục hồi khi cảm biến ổn định lại."
+> 1. Đọc ADC từ cảm biến MH-Sensor-Series và quy đổi về thang 0–100%.
+> 2. Vận hành ở 2 chế độ: **AUTO** (tự động tưới theo ngưỡng cài đặt từ 10–90%, bước 5%) và **MANUAL** (bật/tắt bơm bằng nút nhấn hoặc lệnh USB CDC).
+> 3. Hiển thị thông số lên màn hình LCD1602, đồng thời giao tiếp với máy tính qua USB CDC để theo dõi và nhận lệnh điều khiển (`m`, `p`, `+`, `-`).
+> 4. Phát hiện lỗi cảm biến (trạng thái ERROR), tự ngắt bơm để đảm bảo an toàn và tự phục hồi khi cảm biến ổn định lại.
+>
+> Phạm vi thực hiện gồm thiết kế schematic/PCB trên KiCad, lập trình firmware C với STM32 HAL và FreeRTOS, và kiểm thử trên Mokxi và Renode."
 
 ### Slide 5 — Sơ đồ khối & Lựa chọn linh kiện
-> *(Chỉ vào sơ đồ khối bên trái)* "Trên slide là sơ đồ khối tổng quát với STM32F103C8T6 làm trung tâm. Đầu vào gồm cảm biến độ ẩm điện dung — được chọn để hạn chế ăn mòn điện cực — cùng 4 nút nhấn MODE, UP, DOWN, PUMP. Đầu ra gồm LCD1602 và module relay 5V đóng/ngắt máy bơm DC, có diode 1N4007 chống xung điện áp ngược và các tụ 100nF/100µF lọc nhiễu, ổn định nguồn."
+> *(Chỉ vào sơ đồ khối bên trái)* "Trên slide là sơ đồ khối tổng quát với STM32F103C8T6 làm trung tâm. Đầu vào gồm cảm biến độ ẩm đất MH-Sensor-Series, đưa ngõ AO vào ADC, cùng 4 nút nhấn MODE, UP, DOWN, PUMP. Đầu ra gồm LCD1602 giao tiếp I2C qua mạch HW-061 và module relay 5V đóng/ngắt máy bơm DC, có diode 1N4007 chống xung điện áp ngược và các tụ 100nF/100µF lọc nhiễu, ổn định nguồn."
 
 ### Slide 6 — Sơ đồ nguyên lý & Phân bố chân STM32
-> "Nhóm sử dụng KiCad để vẽ sơ đồ nguyên lý. Các chân chính được phân bố như bảng bên phải: PA0 đọc ADC cảm biến; PA2/PA3 cho USART2; PA4 điều khiển relay; PB5–PB8 cho 4 nút nhấn kéo lên nội; và cụm chân PB cho LCD1602. *(Lưu ý thêm nếu cần)*: Ở bản lắp phần cứng mới nhất, nhóm có chuyển sang dùng LCD I2C trên PB10/PB11 để tiết kiệm chân. Sơ đồ nguyên lý đã kiểm tra ERC đạt **0 lỗi**."
+> "Nhóm sử dụng KiCad để vẽ sơ đồ nguyên lý. Các chân chính được phân bố như bảng bên phải: PA0 đọc ADC cảm biến; PA4 điều khiển relay, kích mức cao; PA11/PA12 cho USB CDC; PB10/PB11 là I2C2 nối LCD; PB5–PB8 cho 4 nút nhấn kéo lên nội; PA13/PA14 để nạp và debug. Máy tính giao tiếp qua cổng USB-C nên PA2/PA3 để trống. Sơ đồ nguyên lý đã kiểm tra ERC đạt **0 lỗi**."
 
 ### Slide 7 — Thiết kế mạch in PCB 2 lớp
-> "Từ sơ đồ nguyên lý, nhóm thiết kế PCB 2 lớp kích thước 100 × 100 mm, mặt dưới phủ đồng GND, đường tín hiệu 0,5 mm và đường nguồn 1,0 mm. Kiểm tra DRC ghi nhận **0 lỗi**, chỉ còn 4 cảnh báo nhẹ về chữ silkscreen đè vùng mở solder mask.
+> "Từ sơ đồ nguyên lý, nhóm thiết kế PCB 2 lớp kích thước 100 × 100 mm, mặt dưới phủ đồng GND, đường tín hiệu 0,5 mm, đường nguồn 1,0 mm, khoảng cách 0,3 mm và có 4 lỗ bắt vít M3. Kiểm tra DRC đạt **0 lỗi, 0 cảnh báo**.
 >
 > Tiếp theo, em xin mời bạn **Ca** trình bày phần thiết kế phần mềm và FreeRTOS."
 
@@ -76,16 +79,16 @@
 > Ngoài ra, `Button Task` và ngắt nhận UART không tự ý đổi trạng thái bơm mà chỉ tăng **bộ đếm sự kiện**; `Control Task` sẽ tiêu thụ các sự kiện này để cập nhật FSM tập trung tại một chỗ."
 
 ### Slide 13 — Thiết kế các Driver ngoại vi
-> "Mỗi ngoại vi được đóng gói thành một driver riêng: `soil_sensor` lo đọc và kiểm tra biên ADC; `button` đọc chân PB5–PB8 và chống dội phần mềm mỗi 20 ms; `relay_pump` điều khiển PA4 và khởi tạo tắt bơm ngay từ đầu; `lcd16x02` hiển thị 2 dòng thông số độ ẩm, ngưỡng, chế độ và trạng thái bơm."
+> "Mỗi ngoại vi được đóng gói thành một driver riêng: `soil_sensor` lo đọc và kiểm tra biên ADC; `button` đọc chân PB5–PB8 và chống dội phần mềm mỗi 20 ms; `relay_pump` điều khiển PA4 và khởi tạo tắt bơm ngay từ đầu; `lcd16x02` giao tiếp I2C2 qua PCF8574 (HW-061), tự quét địa chỉ, phục hồi bus khi treo và hiển thị 2 dòng thông số."
 
-### Slide 14 — Giao tiếp UART & Xử lý lệnh từ PC
-> "Cuối cùng ở phần mềm là giao tiếp UART cấu hình 115200 baud, 8N1. Mỗi giây `UART Task` gửi một bản tin trạng thái lên máy tính theo định dạng `SOIL | SET | MODE | PUMP`. Ở chiều ngược lại, ngắt UART RX nhận từng ký tự lệnh: `m` để đổi chế độ, `p` để bật/tắt bơm ở MANUAL, và `+`/`-` để tăng giảm ngưỡng 5%.
+### Slide 14 — Giao tiếp USB CDC & Xử lý lệnh từ PC
+> "Cuối cùng ở phần mềm là giao tiếp USB CDC, tức cổng COM ảo 115200 baud, 8N1 qua cổng USB-C trên PA11/PA12. Mỗi giây `UART Task` gửi một bản tin trạng thái lên máy tính gồm `SOIL`, giá trị `ADC`, cờ `ADC_OK`, `SET`, `MODE`, `PUMP` và địa chỉ `LCD`. Ở chiều ngược lại, ngắt nhận RX xử lý từng ký tự lệnh: `m` để đổi chế độ, `p` để bật/tắt bơm ở MANUAL, và `+`/`-` để tăng giảm ngưỡng 5%. Cách này giúp không bỏ lỡ lệnh và không làm nghẽn CPU.
 >
-> Sau đây, em xin mời bạn **Thắng** trình bày phần mô phỏng Mokxi, kiểm thử và kết luận."
+> Sau đây, em xin mời bạn **Thắng** trình bày phần mô phỏng, kiểm thử và kết luận."
 
 ---
 
-## Phần 3: Trịnh Đức Thắng (Slide 15 – 20, ~4.5 phút)
+## Phần 3: Trịnh Đức Thắng (Slide 15 – 21, ~4.5 phút)
 
 ### Slide 15 — Mục tiêu & Phương pháp kiểm thử
 > "Cảm ơn Ca. Em là Trịnh Đức Thắng, xin trình bày phần mô phỏng, kiểm thử và đánh giá kết quả. Do điều kiện kiểm thử trên mạch thật chưa hoàn tất đầy đủ, nhóm kết hợp 2 môi trường mô phỏng bổ trợ cho nhau:
@@ -99,14 +102,15 @@
 > *(Chỉ vào ảnh terminal Hercules)* "Trên môi trường Renode — nơi chạy đúng code C và FreeRTOS của STM32 — nhóm đã kiểm thử 10/10 kịch bản ở phiên bản firmware trước và **13/13 kịch bản đạt** ở phiên bản cập nhật. Qua công cụ Hercules, hệ thống phản hồi chính xác thuật toán Hysteresis ±5%, tự ngắt bơm khi vào trạng thái ERROR, tự phục hồi khi cảm biến hợp lệ lại và nhận đúng các lệnh `m`, `p`, `+`, `-` từ PC."
 
 ### Slide 18 — Đánh giá tài nguyên Firmware & So sánh mô phỏng
-> "Về tài nguyên bộ nhớ đo tại commit `2958e75`: firmware chiếm khoảng **22 KB Flash (33,61%)** và **11,8 KB RAM (57,70%)**, hoàn toàn nằm trong giới hạn 64 KB Flash và 20 KB RAM của STM32F103C8T6.
+> "Về tài nguyên bộ nhớ, firmware chiếm **25.992 byte Flash (39,66%)** và **12.108 byte RAM (59,12%)**, hoàn toàn nằm trong giới hạn 64 KB Flash và 20 KB RAM của STM32F103C8T6.
 > Bảng bên phải tóm tắt sự khác biệt giữa 2 công cụ: Mokxi mạnh về trực quan mạch nhưng không chạy FreeRTOS, còn Renode kiểm chứng chính xác logic firmware STM32."
 
 ### Slide 19 — Tổng hợp kết quả & Hạn chế của đề tài
-> "Tổng kết lại, nhóm đã hoàn thành thiết kế schematic/PCB đạt 0 lỗi ERC/DRC, hoàn thiện firmware FreeRTOS 5 task với FSM và Hysteresis, đồng thời vượt qua toàn bộ kịch bản mô phỏng trên Mokxi và Renode.
+> "Tổng kết lại, nhóm đã hoàn thành thiết kế schematic/PCB đạt 0 lỗi ERC, 0 lỗi và 0 cảnh báo DRC, hoàn thiện firmware FreeRTOS 5 task với Mutex, FSM, Hysteresis và USB CDC, đồng thời vượt qua toàn bộ kịch bản mô phỏng trên Mokxi và Renode.
 > Tuy nhiên, đề tài vẫn còn một số hạn chế: chưa có đầy đủ số liệu đo thực tế trên mạch thật; ADC vẫn đang dùng Polling và task dùng `osDelay()`; ngưỡng cài đặt chưa lưu vào bộ nhớ không mất dữ liệu khi mất nguồn; và chưa có cảm biến mực nước hay giới hạn thời gian chạy bơm liên tục."
 
-### Slide 20 — Hướng phát triển & Kết luận
-> "Từ những hạn chế đó, hướng phát triển tiếp theo của nhóm là: gia công PCB và hiệu chuẩn cảm biến thực tế; nâng cấp phần mềm sang `vTaskDelayUntil()`, ADC kết hợp DMA, Message Queue, Watchdog Timer và lưu ngưỡng vào Flash/EEPROM; đồng thời mở rộng kết nối Wi-Fi/IoT để giám sát và tưới nhiều khu vực từ xa.
->
-> Phần trình bày của nhóm 5 đến đây là kết thúc. Em xin cảm ơn Thầy/Cô và các bạn đã lắng nghe, rất mong nhận được ý kiến đóng góp ạ!"
+### Slide 20 — Hướng phát triển
+> "Từ những hạn chế đó, hướng phát triển tiếp theo của nhóm là: về phần cứng, gia công PCB, hiệu chuẩn cảm biến thực tế và bổ sung cảm biến mực nước/lưu lượng; về phần mềm, dùng `vTaskDelayUntil()`, ADC kết hợp DMA, Message Queue, Watchdog Timer và lưu ngưỡng vào bộ nhớ không mất dữ liệu; đồng thời mở rộng kết nối Wi-Fi/IoT để giám sát và tưới nhiều khu vực từ xa."
+
+### Slide 21 — Cảm ơn
+> "Phần trình bày của Tổ 5, nhóm L01 đến đây là kết thúc. Em xin cảm ơn Cô và các bạn đã lắng nghe, rất mong nhận được ý kiến đóng góp ạ!"
