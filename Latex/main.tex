@@ -190,7 +190,7 @@ Hệ thống sử dụng bốn nút nhấn để thực hiện các
 chức năng điều khiển, được trình bày trong
 Bảng~\ref{tab:chuc_nang_nut_nhan}.
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Chức năng các nút nhấn}
     \label{tab:chuc_nang_nut_nhan}
@@ -239,7 +239,7 @@ Thông tin trạng thái của hệ thống được gửi định kỳ đến m
 Ngoài ra, người sử dụng có thể gửi các lệnh điều khiển thông qua
 cổng COM ảo này.
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Các lệnh điều khiển qua UART}
     \label{tab:lenh_uart}
@@ -322,7 +322,7 @@ và giao tiếp với các thiết bị ngoại vi
     \label{fig:stm32_pinout}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Thông số vi điều khiển STM32F103C8T6}
     \begin{tabular}{|l|l|}
@@ -370,7 +370,7 @@ xung clock hệ thống:
 Các bus AHB, APB1 và APB2 cung cấp xung clock
 cho CPU và các ngoại vi.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \begin{tikzpicture}[
         b/.style={draw,rounded corners=2pt,
@@ -479,7 +479,7 @@ file \texttt{app\_config.h}:
 Kết quả được tính bằng số nguyên và giới hạn
 trong khoảng từ 0 đến 100\%.
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Quan hệ giữa ADC và độ ẩm}
     \begin{tabular}{|c|c|l|}
@@ -495,7 +495,7 @@ trong khoảng từ 0 đến 100\%.
     \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \begin{tikzpicture}[font=\small,>=latex]
     \draw[->] (0,0)--(11,0) node[right]{ADC};
@@ -582,7 +582,7 @@ Relay được điều khiển thông qua chân PA4
 và hoạt động theo nguyên tắc kích mức cao (Active-High),
 được khởi tạo ở mức LOW khi bật nguồn.
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Tín hiệu điều khiển relay}
     \begin{tabular}{|c|c|c|}
@@ -629,7 +629,7 @@ hệ thống tận dụng ngoại vi USB Full-Speed tích hợp trên STM32F103C
 (chuẩn lớp CDC ACM) để tạo cổng COM ảo trực tiếp qua cổng USB-C
 trên Blue Pill.
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Cấu hình USB CDC Virtual COM Port}
     \begin{tabular}{|l|l|}
@@ -682,7 +682,7 @@ KVSUN HW-061 (IC mở rộng chân PCF8574) nối vào bus \textbf{I2C2}
 của STM32 ở tốc độ 100 kHz nhằm tối giản số dây kết nối còn 4 dây
 qua header \texttt{J6}.
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Các tín hiệu giao tiếp LCD I\textsuperscript{2}C}
     \begin{tabular}{|c|c|p{7.5cm}|}
@@ -766,7 +766,7 @@ kiểm thử các điều kiện hoạt động.
 
 Hệ thống tưới cây sử dụng bốn trạng thái:
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Các trạng thái của hệ thống}
     \begin{tabular}{|c|p{9cm}|}
@@ -929,7 +929,7 @@ máy bơm và cờ hợp lệ của cảm biến.
 Firmware sử dụng CMSIS-RTOS phiên bản 1
 làm giao diện lập trình với FreeRTOS.
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Các API CMSIS-RTOS chính}
     \begin{tabular}{|l|p{7cm}|}
@@ -1007,7 +1007,7 @@ Với ngưỡng mặc định 60\%, máy bơm
 và tắt khi độ ẩm lớn hơn hoặc
 bằng 65\%.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \begin{tikzpicture}[font=\small,>=latex]
 

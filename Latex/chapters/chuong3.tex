@@ -21,7 +21,7 @@ Sơ đồ Hình~\ref{fig:hardware_block} biểu diễn luồng tín hiệu chứ
 
 Các linh kiện và đầu nối được lựa chọn theo sơ đồ nguyên lý trong dự án KiCad của nhóm. Bảng~\ref{tab:hardware_parts} trình bày các thành phần chính.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{Danh sách linh kiện và các khối chính}
 \label{tab:hardware_parts}
@@ -78,7 +78,7 @@ Thay vì sử dụng bộ chuyển đổi USB--UART rời qua \texttt{PA2/PA3}, 
 
 Bảng~\ref{tab:hardware_pinout} được lập từ sơ đồ nguyên lý KiCad, file \texttt{main.h} và cấu hình ngoại vi của firmware hiện tại.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{Bảng phân bố chân STM32F103C8T6}
 \label{tab:hardware_pinout}
@@ -103,7 +103,7 @@ PA13/PA14 & SWDIO/SWCLK & Nạp và gỡ lỗi qua header SWD trên Blue Pill. \
 
 Sơ đồ nguyên lý của nhóm được xây dựng trong file \texttt{smart\_irrigation.kicad\_sch}. Hình~\ref{fig:hardware_schematic} thể hiện các khối nguồn, cảm biến MH-Sensor-Series (\texttt{J4}), nút nhấn, vi điều khiển Blue Pill, LCD I\textsuperscript{2}C (\texttt{J6}) và relay điều khiển máy bơm (\texttt{J7}, \texttt{J8}). Các tín hiệu được tổ chức bằng nhãn kết nối nhằm giảm số đường dây giao nhau trên sơ đồ.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=\linewidth]{hinh/schematic_preview.png}
     \caption{Sơ đồ nguyên lý hệ thống trên KiCad}
@@ -118,7 +118,7 @@ Quá trình kiểm tra quy tắc điện ERC trên bản sơ đồ cập nhật 
 
 Mạch in được thiết kế trong file \texttt{smart\_irrigation.kicad\_pcb}. Các thông số thiết kế được trình bày dưới đây.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{Thông số thiết kế PCB}
 \begin{tabular}{|l|l|}
@@ -139,16 +139,16 @@ Vùng phủ đồng & GND mặt dưới \\ \hline
 
 Việc sử dụng hai lớp đồng hỗ trợ đi dây giữa các khối chức năng. Đường nguồn được thiết kế rộng hơn đường tín hiệu; mặt dưới được bố trí vùng phủ đồng GND. Hình~\ref{fig:hardware_pcb_top} và Hình~\ref{fig:hardware_pcb_bottom} là các ảnh thiết kế mới nhất được lưu trong repository.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.78\linewidth]{hinh/pcb_top.png}
+    \includegraphics[width=0.65\linewidth]{hinh/pcb_top.png}
     \caption{Thiết kế PCB mặt trên}
     \label{fig:hardware_pcb_top}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.78\linewidth]{hinh/pcb_bottom_gnd.png}
+    \includegraphics[width=0.65\linewidth]{hinh/pcb_bottom_gnd.png}
     \caption{Thiết kế PCB mặt dưới với vùng phủ đồng GND}
     \label{fig:hardware_pcb_bottom}
 \end{figure}
