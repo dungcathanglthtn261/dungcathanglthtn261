@@ -1,0 +1,12 @@
+flowchart TD
+  A([Button Task]) --> B["button_init: đọc trạng thái ban đầu 4 nút"]
+  B --> C["button_process: đọc MODE, UP, DOWN, PUMP"]
+  C --> D{"Mức mới khác mức ổn định<br/>đủ 3 lần liên tiếp?"}
+  D -- Không --> G
+  D -- Có --> E["Cập nhật mức ổn định<br/>nếu là LOW: đánh dấu vừa nhấn"]
+  E --> G["Với mỗi nút: button_take_press"]
+  G --> H{"Có lần nhấn?"}
+  H -- Có --> I["input_events_post: đưa vào hàng đợi FIFO"]
+  H -- Không --> J
+  I --> J["osDelay 20 ms"]
+  J --> C

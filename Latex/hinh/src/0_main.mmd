@@ -1,0 +1,11 @@
+flowchart TD
+  A([BẮT ĐẦU]) --> B["HAL_Init<br/>SystemClock_Config: 72 MHz, USB 48 MHz"]
+  B --> C["Khởi tạo GPIO, ADC1, I2C2"]
+  C --> D["relay_pump_init: PA4 = LOW, bơm OFF"]
+  D --> E["input_events_init: tạo hàng đợi 32 sự kiện"]
+  E --> F["Tạo systemDataMutex"]
+  F --> G["Tạo 5 task: Button, Sensor,<br/>Control, Display, UART"]
+  G --> H{"Mutex và đủ<br/>5 task đã tạo?"}
+  H -- Không --> X["Error_Handler"]
+  H -- Có --> I["osKernelStart"]
+  I --> J([FreeRTOS lập lịch các task])

@@ -24,6 +24,7 @@
 \taobiatruoc
 
 \phantruoc
+\input{chapters/phancong}
 \tableofcontents
 \listoffigures
 \listoftables
@@ -663,9 +664,7 @@ Firmware sử dụng driver \texttt{usb\_cdc} kết hợp với ngắt
     hàm callback nhận dữ liệu từ endpoint Bulk OUT (\texttt{EP3}) trong ngắt.
 \end{itemize}
 
-Khi nhận được một ký tự, hàm callback cập
-nhật bộ đếm sự kiện tương ứng qua \texttt{input\_events\_post()}
-để Control Task xử lý.
+Khi nhận được một ký tự, hàm callback đưa sự kiện tương ứng vào hàng đợi qua \texttt{input\_events\_post()} để Control Task xử lý.
 
 Phương pháp này giúp giảm thời gian chờ
 truyền nhận và loại bỏ nhu cầu mạch chuyển đổi USB--UART ngoài.
@@ -899,7 +898,7 @@ tương ứng với chu kỳ:
     =1\,\mathrm{ms}
 \end{equation}
 
-Các tác vụ sử dụng osDelay() để chuyển
+Các tác vụ sử dụng osDelay() hoặc vTaskDelayUntil() để chuyển
 sang trạng thái chờ và nhường CPU cho
 những tác vụ khác.
 
