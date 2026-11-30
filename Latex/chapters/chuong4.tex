@@ -412,13 +412,16 @@ Control Task thực hiện xử lý các sự kiện
 nút nhấn và UART, cập nhật FSM, thuật toán
 Hysteresis và trạng thái relay.
 
-\begin{figure}[!htbp]
+\landscapepage{fig:control_task_flow}
+\begin{landscape}
+\begin{figure}[p]
     \centering
-    \includegraphics[width=\linewidth]
+    \includegraphics[width=0.98\linewidth,height=0.85\textheight,keepaspectratio]
         {hinh/3_control.png}
     \caption{Lưu đồ thuật toán điều khiển của Control Task}
     \label{fig:control_task_flow}
 \end{figure}
+\end{landscape}
 
 Các sự kiện được xử lý theo từng loại,
 đối chiếu bộ đếm phát sinh với bộ đếm
